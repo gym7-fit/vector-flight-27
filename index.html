@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Vector Flight"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Vector Flight 27</title>
+<meta name="claude:search" content="Vector Flight 27: ein 3D-Flugsimulator im Browser für Handy und Computer. Man fliegt Airbus A320, Boeing 737-800, 737 MAX 8, 747-400, Airbus A380 oder Cessna 172 über der Bucht von San Francisco, mit echten Geländedaten, 3D-Cockpits, räumlichen Wolken und einstellbarem Wetter. Querformat, Steuerung per Touch oder durch Kippen des Handys, 3D-Kabine mit Fensterplätzen und freier Kamera, Autopilot, Pause, wählbare Lackierungen und Triebwerksaufnahmen je Typ. Flight simulator, flight sim, airplane game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0c1215">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&family=B612+Mono:wght@400;700&display=swap">
+<style>
+/* Schrift B612 (für Cockpitanzeigen entworfen), Flächen in blaugrauer Cockpitlackierung */
+:root{color-scheme:dark;--pan:#56707e;--pan2:#435a67;--dk:#111a20;--ink:#f4f8fa;--cy:#5fe3f0;--gr:#4be36b;--am:#ffb52e;--rd:#ff4b3e;--ye:#ffd23c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#0c1215;color:var(--ink);font:16px/1.4 B612,Verdana,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+[hidden]{display:none!important}
+/* Immer quer: hochkant gehaltene Handys zeigen die Szene um 90 Grad gedreht */
+#app{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;transform-origin:0 0;background:#7fa9c9}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;will-change:transform}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#boot{position:absolute;inset:0;display:grid;place-content:center;gap:14px;background:#22313a;text-align:center;padding:20px;z-index:3}
+#boot h1{margin:0;font-size:34px;line-height:1.05}#boot p{margin:0;min-height:1.4em}#boot div{height:6px;width:min(320px,70vw);margin:auto;border-radius:3px;background:#0f181d;overflow:hidden}#boot button{min-height:48px;border-radius:6px;background:var(--ye);color:#161a1c;font-weight:700;padding:0 20px;justify-self:center}#boot pre{margin:0 auto;max-width:86vw;max-height:30vh;overflow:auto;text-align:left;font-size:13px;white-space:pre-wrap;color:#b9c8d0;user-select:text;-webkit-user-select:text}#boot pre:empty{display:none}#boot i{display:block;height:100%;background:var(--ye);transform-origin:0 0;transform:scaleX(0)}
+</style></head><body><div id="sa" aria-hidden="true" style="position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"></div><div id="app">
+<canvas id="gl" aria-label="3D-Ansicht"></canvas>
+<section id="boot"><h1>Vector Flight 27</h1><p>Flight Simulator · Fassung 13</p><div><i id="bp"></i></div><p id="bt" aria-live="polite">Wird geladen …</p><button id="bx" hidden>Noch einmal versuchen</button><pre id="bl"></pre></section>
+
+<style>
+#menu{position:absolute;z-index:1;top:0;right:0;bottom:0;width:min(54%,470px);display:flex;flex-direction:column;padding:14px 16px;background:#56707ef7;border-left:2px solid #7d97a4;overflow-y:auto;touch-action:pan-x pan-y;scrollbar-width:thin}
+#menu h1{font-size:30px;line-height:1.05;margin:0 0 2px}#sp{margin:0 0 10px;font-size:14px}
+#tabs{display:flex;gap:4px;margin:0 0 10px;border-bottom:2px solid #7d97a4}#tabs button{background:none;min-height:44px;padding:6px 14px;border-radius:6px 6px 0 0;font-size:15px}
+[aria-pressed=true]{background:var(--ink)!important;color:var(--dk)!important}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.pick button,.seg button{background:var(--pan2);border-radius:6px;min-height:44px;padding:6px 12px;font-size:15px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}.seg button{padding:6px 4px;font-size:14px}
+#lvw h2{font-size:14px;margin:0 0 5px;font-weight:400;color:#dbe6ec}#lv button{display:flex;align-items:center;gap:8px;font-size:14px}#lv i{width:34px;height:18px;border-radius:3px;flex:none}#lv i.p{display:grid;place-items:center;font-style:normal;background:#0003;border:1px dashed #dbe6ec}#lvh{font-size:13px;margin:-4px 0 10px;color:#dbe6ec}
+#go{width:100%;min-height:52px;flex:none;margin-top:auto;position:sticky;bottom:0;border-radius:6px;background:var(--ye);color:#161a1c;font-weight:700;font-size:19px;box-shadow:0 -8px 14px -4px #56707e}
+#go:disabled{background:#8fa3ad;color:#26343c}
+#wxp{grid-template-columns:repeat(4,minmax(0,1fr))}#wxs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;margin-bottom:8px}
+#wx label{display:grid;grid-template-columns:1fr auto;font-size:13px;line-height:1.3;color:#dbe6ec}#wx output{color:#fff;font-family:'B612 Mono',monospace}
+#wx input{grid-column:1/-1;width:100%;height:34px;margin:0;appearance:none;-webkit-appearance:none;background:none;touch-action:pan-y}
+#wx input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#22313a}#wx input::-moz-range-track{height:6px;border-radius:3px;background:#22313a}
+#wx input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:6px;background:linear-gradient(#f1f5f7,#a9b7bf);border:1px solid #22313a}#wx input::-moz-range-thumb{width:26px;height:26px;border-radius:6px;background:#dfe7eb;border:1px solid #22313a}
+#t-info{font-size:14px}#t-info a{color:#fff}#t-info ul{padding-left:18px}#t-info li{margin-bottom:5px}
+.sm #menu{padding:8px 14px}.sm #menu h1{font-size:22px}.sm #sp{font-size:13px;margin-bottom:4px}.sm #tabs{margin-bottom:8px}.sm #tabs button{min-height:40px}.sm #go{min-height:46px}
+</style>
+<section id="menu" hidden>
+<h1 id="nm">Vector Flight 27</h1><p id="sp"></p>
+<div id="tabs"><button data-t="flug">Flugzeug</button><button data-t="wetter">Wetter</button><button data-t="steuer">Steuerung</button><button data-t="info">Quellen</button></div>
+<div id="t-flug"><div class="pick" id="pk"></div><div class="seg two" id="s-start"></div>
+<div id="lvw"><h2>Lackierung</h2><div class="pick" id="lv"></div><p id="lvh">Eigene Dateien: Textur im UV-Layout des FlightGear-Modells. Sie bleibt auf deinem Gerät.</p><input type="file" id="lf" accept="image/png,image/jpeg,image/webp" hidden></div>
+</div>
+<div id="t-wetter" hidden><div id="wx"></div></div>
+<div id="t-steuer" hidden><div id="cfg"><h2>Steuern mit</h2><div class="seg two" id="c-ctl"><button data-v="touch">Touch-Knüppel</button><button data-v="tilt">Handy kippen</button></div><p id="c-msg" aria-live="polite"></p>
+<label>Empfindlichkeit<output id="c-so"></output><input type="range" id="c-sens" min="0.4" max="2" step="0.05"></label>
+<h2>Höhenruder</h2><div class="seg two" id="c-inv"><button data-v="0">Ziehen hebt die Nase</button><button data-v="1">Umgekehrt</button></div>
+<div id="c-fsw" hidden><h2>Bildschirm</h2><div class="seg two"><button id="c-fs">Vollbild an oder aus</button></div></div><h2>Grafik</h2><div class="seg" id="c-gq"><button data-v="auto">Automatisch</button><button data-v="scharf">Schärfer</button><button data-v="fluss">Flüssiger</button></div></div></div>
+<div id="t-info" hidden><p id="ver">Vector Flight 27, Fassung 13 vom 31.12.2026</p><p>Flugzeuge, Cockpits, Klänge, Gelände und Gebäude stammen aus freien Projekten für den FlightGear-Simulator. Sie wurden für diese Seite umgewandelt, neu lackiert und gekürzt und stehen weiter unter der GNU General Public License, Version 2, ohne jede Garantie. Alle Lackierungen hier sind erfunden.</p>
+<ul><li>A320, Cockpit und CFM56-5B-Klang (umgestimmt auch für die MAX 8): Josh Davidson, Jonathan Redpath, merspieler, Matthew Maring, Thorsten Herrmann, Semir Gebran. <a href="https://github.com/legoboyvdlp/A320-family">Quelle</a></li><li>737-800: Innis Cunningham, David Culp, Syd Adams, Michael Soitanen, YV3399-Team und andere. <a href="https://github.com/FGMEMBERS/737-800YV">Quelle</a>, <a href="https://github.com/FGMEMBERS/737-800">Klang</a></li><li>737 MAX 8 (Außenmodell und Cockpit, daraus auch das Cockpit der 737-800 abgeleitet): Israel Emmanuel (naviat), SP-NTX, Captain Jake, Semir Gebran, Marsdolphin und andere, nach einem Modell von omri_ha_muglob. Rumpf für diesen Simulator auf 39,5 m gekürzt, Fenster und Texturen neu gezeichnet. <a href="https://github.com/REXO-77/737-MAX">Quelle</a></li><li>747-400: Gijs de Rooy mit Alexander Barrett, Jonathan Redpath und anderen. <a href="https://github.com/FGMEMBERS/747-400">Quelle</a></li><li>A380: Ampere K. Hardraade, Innis Cunningham, Fahim Dalvi, S. Hamilton, Narendran Muraleedharan und andere. <a href="https://github.com/FGMEMBERS/A380-omega">Quelle</a></li><li>Cessna 172P: c172p-team. <a href="https://github.com/c172p-team/c172p">Quelle</a></li><li>Großraumkabine und Trent-Klang: IDG-A33X-Team. <a href="https://github.com/legoboyvdlp/IDG-A33X">Quelle</a></li><li>Gelände, Gebäude, Bäume und Bodentexturen: FlightGear-Basisdaten und TerraSync. <a href="https://github.com/fgx-bot/fgx-fgdata">Quelle</a></li></ul><claude-share></claude-share><p><a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html">Lizenztext</a>. Er liegt dieser Seite auch als LICENSE.txt bei, die Umwandlungsskripte im Ordner src.</p></div>
+<button id="go" disabled>Lädt …</button>
+</section>
+
+<style>
+#fly{position:absolute;inset:0 var(--sr,0px) calc(var(--sb,0px)*.6) var(--sl,0px);pointer-events:none;z-index:1}#fly button,#fly .hit{pointer-events:auto}
+#win{position:absolute;inset:0;overflow:hidden}#win i{position:absolute;left:47%;top:50%;width:calc(var(--H)*.98);height:calc(var(--H)*1.04);transform:translate(-50%,-50%);border-radius:44%/36%;box-shadow:0 0 0 9px #8d9091,0 0 0 26px #c9cbc8,0 0 0 30px #a5a8a6,0 0 0 3000px #dcdcd6,inset 0 6px 26px #000a,inset 0 0 0 2px #5a5e60}
+#pb{position:absolute;right:8px;top:8px;width:52px;height:48px;border-radius:6px;background:#111a20d9;display:flex;gap:6px;align-items:center;justify-content:center;z-index:1}#pb i{width:6px;height:20px;border-radius:2px;background:var(--ink)}
+#top{position:absolute;inset:8px 68px auto 116px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;max-width:500px;margin:auto;border-radius:6px;overflow:hidden}
+#top div{background:#111a20d9;padding:4px 8px 5px;font-size:13px;line-height:1.2;color:#c5d4dc}
+#top b{display:block;font:700 19px/1.15 'B612 Mono',monospace;color:var(--gr);white-space:nowrap}
+#ap{position:absolute;top:62px;left:116px;right:68px;max-width:500px;margin:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#ap div{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;background:#111a20d9;border-radius:6px;text-align:center;font-size:13px;line-height:1.15}
+#ap b{display:block;white-space:nowrap;font:700 15px 'B612 Mono',monospace;color:var(--cy)}#ap button{background:none;height:44px;font-size:22px}
+#msg{position:absolute;left:116px;right:68px;pointer-events:none;text-align:center;top:64px;font-size:15px}#ap:not([hidden])~#msg{top:112px}
+#msg span{display:inline-block;background:#111a20cc;border-radius:6px;padding:5px 11px}
+#warn{color:#ff8a80;font-weight:700;margin-bottom:6px}#warn:empty{display:none!important}
+#load{position:absolute;left:50%;top:112px;transform:translateX(-50%);max-width:70%;text-align:center;z-index:1;background:#111a20d9;border-radius:6px;padding:8px 14px;font-size:14px}
+#row{position:absolute;inset:0}
+#cb{position:absolute;left:8px;top:8px;height:48px;min-width:92px;padding:3px 10px;border-radius:6px;background:#111a20d9;font-size:13px;line-height:1.2;text-align:left;color:#c5d4dc;z-index:1}#cb b{display:block;color:var(--ink);font-size:14px;white-space:nowrap}
+#thr{position:absolute;left:12px;bottom:12px;width:100px;height:min(62%,280px);border-radius:10px;background:#111a2085;border:2px solid #ffffff50;touch-action:none}
+#thr::before{content:"";position:absolute;left:50%;top:26px;bottom:40px;width:6px;margin-left:-3px;border-radius:3px;background:#0b1013}
+#thr span{position:absolute;inset:auto 0 0;height:20px;font-size:13px;line-height:18px;text-align:center;color:#dbe6ec}#thr span::before{content:"◂ "}#thr span::after{content:" ▸"}
+#tk{--r:0px;position:absolute;left:19px;width:58px;height:44px;transform:translateX(var(--r));border-radius:6px;background:linear-gradient(#f1f5f7,#a9b7bf);color:#11181c;text-align:center;font:700 14px/1.1 'B612 Mono',monospace;padding-top:14px;z-index:1}
+#stk{position:absolute;right:14px;bottom:14px;width:136px;height:136px;border-radius:50%;background:#111a2070;border:2px solid #ffffff50;touch-action:none}
+#stk::before,#stk::after{content:"";position:absolute;background:#ffffff33}#stk::before{left:50%;top:14px;bottom:14px;width:1px}#stk::after{top:50%;left:14px;right:14px;height:1px}
+#kn{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:radial-gradient(circle at 38% 30%,#66757d,#1c262c);border:2px solid #dbe6ec;z-index:1}
+#yk{position:absolute;right:12px;top:64px;width:86px;height:76px;border-radius:8px;background:#111a2085;border:2px solid #ffffff50;padding:0}#yk::before,#yk::after{content:"";position:absolute;background:#ffffff40}#yk::before{left:50%;top:6px;bottom:24px;width:1px}#yk::after{top:27px;left:8px;right:8px;height:1px}#yk span{position:absolute;inset:auto 0 3px;font-size:13px;line-height:1.1}
+#yd{position:absolute;left:50%;top:27px;width:12px;height:12px;margin:-6px;border-radius:50%;background:var(--cy);z-index:1}
+#rb{position:absolute;right:12px;bottom:12px;width:142px;height:84px;border-radius:10px;background:#111a2085;border:2px solid #ffffff50;touch-action:none}#rb span{position:absolute;inset:auto 0 4px;text-align:center;font-size:13px}#rk{position:absolute;left:50%;top:8px;width:62px;height:44px;margin-left:-31px;border-radius:6px;background:linear-gradient(#f1f5f7,#a9b7bf)}#rb.am #rk{background:linear-gradient(#ffd98a,#ffb52e)}
+#mid{position:absolute;left:122px;right:160px;bottom:12px}
+#btn{display:flex;gap:6px;justify-content:center}
+#btn button{flex:1 1 0;max-width:92px;background:#1d2a32d9;border-radius:8px;min-height:50px;padding:4px 3px;font-size:13px;line-height:1.2;color:#d5e1e7}#btn button:active{background:#3c525e}#btn .sl{touch-action:none;box-shadow:inset 0 -3px 0 #7d97a4}
+#btn b{display:block;color:var(--ink);font-size:14px}#btn .on b{color:var(--gr)}#btn .am b{color:var(--am)}
+#pop{position:absolute;bottom:58px;transform:translateX(-50%);display:grid;gap:3px;background:#111a20e6;border-radius:8px;padding:6px;z-index:2}#pop button{pointer-events:auto;min-width:78px;min-height:34px;border-radius:5px;background:var(--pan2);font-size:15px}
+#cams{position:absolute;left:8px;top:62px;width:min(480px,calc(100% - 120px));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:#111a20e6;border-radius:8px;padding:8px;z-index:3}#cams button{background:var(--pan2);border-radius:6px;min-height:44px;padding:4px 6px;font-size:14px;line-height:1.15}
+#fv{display:none;position:absolute;left:126px;bottom:74px;gap:8px;align-items:end}.free #fv{display:flex}
+#cp{position:relative;width:104px;height:104px;border-radius:50%;background:#1d3a4a80;border:2px solid #5fe3f090;touch-action:none}#cp span{position:absolute;inset:auto 0 8px;text-align:center;font-size:13px}#fk{position:absolute;left:50%;top:44%;width:38px;height:38px;margin:-19px;border-radius:50%;background:#5fe3f0d0}
+#fv button{display:block;width:56px;height:48px;border-radius:8px;background:#1d3a4a99;border:2px solid #5fe3f090;font-size:14px;margin-top:6px;touch-action:none}#fv button:active{background:#3c525e}
+.pit #stk,.pit #thr,.pit #rb{background:#111a2050;border-color:#ffffff40}.pit #btn button{background:#1d2a32a6}.pit #kn,.pit #tk{opacity:.8}
+.clean #row,.clean #top,.clean #ap,.clean #cb,.clean #pb,.clean #msg{display:none!important}
+#cfg h2,#dlg #cfg h2{font-size:15px;line-height:1.3;margin:12px 0 6px}#cfg h2:first-child,#dlg #cfg h2:first-child{margin-top:0}.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}#c-msg{margin:0 0 6px;font-size:14px;min-height:0}#c-msg:empty{display:none}
+#cfg label{display:grid;grid-template-columns:1fr auto;font-size:15px}#cfg input{grid-column:1/-1;width:100%;height:36px;margin:0;accent-color:var(--ye)}
+#dlg{position:absolute;inset:0 calc(-1*var(--sr,0px)) calc(-1*var(--sb,0px)) calc(-1*var(--sl,0px));display:grid;place-items:center;background:#0a1318a8;pointer-events:auto;padding:12px;z-index:2}
+#dlg>div{background:var(--pan);border-radius:10px;padding:18px;max-width:560px;width:100%;max-height:100%;overflow:auto;touch-action:pan-y}
+#dlg h2{margin:0 0 10px;font-size:26px;line-height:1.1}#dlg p{margin:0 0 14px;white-space:pre-line}
+#d-b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#d-b button{min-height:48px;border-radius:6px;background:var(--pan2)}#d-b .m{background:var(--ye);color:#161a1c;font-weight:700;grid-column:1/-1}
+/* schlanke Bedienung: durchscheinend, blendet sich nach 5 s ohne Berührung aus */
+#menu{padding-right:calc(16px + var(--sr,0px))}
+#fly .hit,#btn,#cb,#pb,#top,#thr,#stk,#rb,#yk{transition:opacity .45s}
+#top{display:flex;justify-content:center;gap:0;inset:8px auto auto 50%;transform:translateX(-50%);max-width:none;border-radius:8px;background:#0b131899}#top div{background:none;display:flex;align-items:baseline;gap:5px;padding:4px 10px;font-size:12px;white-space:nowrap}#top b{font-size:16px;order:-1;min-width:3.1ch;text-align:right}
+#cb{height:40px;min-width:0;padding:2px 10px;background:#0b131899;font-size:0}#cb b{font-size:14px;line-height:36px}#pb{width:44px;height:40px;background:#0b131899}
+#ap{top:46px}#msg{top:46px}#ap:not([hidden])~#msg{top:96px}#cams{top:54px}#msg span{background:#0b1318a6;font-size:14px}
+#thr{left:6px;bottom:8px;width:62px;height:min(56%,232px);background:#0b131859;border:1.5px solid #ffffff38}#tk{left:2px;width:55px;height:38px;padding-top:11px;opacity:.92;font-size:13px}#thr span{font-size:12px}
+#stk{width:112px;height:112px;right:10px;bottom:10px;background:#0b131840;border:1.5px solid #ffffff38}#kn{width:46px;height:46px;margin:-23px;opacity:.9}
+#mid{left:80px;right:134px;bottom:8px}#btn{gap:5px}#btn button{min-height:42px;max-width:84px;padding:2px 3px;background:#0b131899;font-size:12px}#btn b{font-size:13px}#fv{left:82px;bottom:60px}
+.tilt #mid{right:134px}#rb{width:120px;height:72px;right:8px;bottom:8px}
+.idle #btn,.idle #cb,.idle #pb,.idle #ap{opacity:0;pointer-events:none}.idle #btn button,.idle #ap button,.idle #cb,.idle #pb{pointer-events:none!important}.idle #thr,.idle #stk,.idle #rb{opacity:.3}.idle.pit #top{opacity:0}.idle #yk{opacity:.35}
+</style>
+<section id="fly" hidden>
+<div id="win" hidden aria-hidden="true"><i></i></div>
+<div id="top"><div>Fahrt kt<b id="h-s">0</b></div><div>Höhe ft<b id="h-a">0</b></div><div>ft/min<b id="h-v">0</b></div><div>Kurs<b id="h-h">284°</b></div></div>
+<button id="pb" aria-label="Pause"><i></i><i></i></button>
+<div id="ap" hidden></div>
+<div id="msg"><div><span id="warn"></span></div><span id="tip"></span></div>
+<div id="load" hidden></div>
+<button id="cb" class="hit">Ansicht<b></b></button>
+<div id="row"><div id="thr" class="hit" role="slider" aria-label="Schub" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span>Ruder</span><div id="tk"></div></div>
+<div id="cams" hidden></div>
+<div id="fv"><div id="cp" class="hit" role="application" aria-label="Kamera bewegen"><i id="fk"></i><span>Kamera</span></div><div><button id="fu" class="hit" aria-label="Kamera nach oben">Hoch</button><button id="fd" class="hit" aria-label="Kamera nach unten">Tief</button></div></div>
+<div id="mid"><div id="pop" hidden></div><div id="btn"></div></div>
+<div id="stk" class="hit" role="application" aria-label="Steuerknüppel"><div id="kn"></div></div>
+<button id="yk" hidden aria-label="Neigung neu auf Mitte setzen"><i id="yd"></i><span>Mitte setzen</span></button>
+<div id="rb" class="hit" hidden role="slider" aria-label="Seitenruder und Bremse" aria-valuenow="0"><div id="rk"></div><span>Ruder · Bremse</span></div></div>
+<div id="dlg" hidden><div role="dialog" aria-labelledby="d-h"><h2 id="d-h"></h2><p id="d-p"></p><div id="d-x"></div><div id="d-b"></div></div></div>
+</section>
+</div>
+<script>
+/*PHYS*/
+// Flugphysik: 6 Freiheitsgrade, SI-Einheiten. Körperachsen: x rechts, y oben, -z vorn.
+const KT=.514444,FT=.3048,G=9.81,D2R=Math.PI/180,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+const jetFl=[['0',0,0,1.5],['1',.4,.012,2.1],['2',.65,.025,2.35],['3',.85,.04,2.55],['VOLL',1,.065,2.75]];
+const boeFl=[['0',0,0,1.5],['5',.45,.014,2.15],['15',.7,.03,2.4],['30',.95,.055,2.65],['40',1.05,.075,2.75]];
+// Fläche S, Spannweite b, Länge L, Startmasse m, Schub T, CG-Höhe H, Räder: nz Bug, mz Haupt, tr Spur
+const AC={
+a320:{name:'Airbus A320',fbw:1,m:64000,S:122.6,b:35.8,L:37.57,T:240000,CD0:.020,H:3.75,nz:-11.27,mz:1.25,tr:3.8,vr:138,v2:145,vref:133,vfe:[350,230,200,185,177],vmo:350,cr:280,roll:15,fl:jetFl,
+ txt:'Fly-by-wire · 2 Triebwerke mit zusammen 240 kN · 64 t · Abheben bei 138 kt'},
+b738:{name:'Boeing 737-800',m:65300,S:124.6,b:35.8,L:39.5,T:242000,CD0:.021,H:3.35,nz:-14.44,mz:1.35,tr:2.86,vr:140,v2:147,vref:138,vfe:[340,250,200,175,162],vmo:340,cr:280,roll:17,fl:boeFl,
+ txt:'Klassische Steuerung · 2 Triebwerke mit zusammen 242 kN · 65 t · Abheben bei 140 kt'},
+b38m:{name:'Boeing 737 MAX 8',m:68000,S:127,b:35.92,L:39.5,T:260800,CD0:.0195,H:3.5,nh:-.14,nz:-14.62,mz:.87,tr:2.88,vr:142,v2:149,vref:140,vfe:[340,250,200,175,162],vmo:340,cr:280,roll:17,fl:boeFl,
+ txt:'Klassische Steuerung · 2 LEAP-1B mit zusammen 261 kN · 68 t · Abheben bei 142 kt'},
+b744:{name:'Boeing 747-400',m:285000,S:525,b:64.4,L:70.7,T:1104000,CD0:.019,H:5.6,nz:-23.36,mz:2.4,tr:5.5,vr:142,v2:152,vref:142,vfe:[365,260,230,180,175],vmo:365,cr:290,roll:11,fl:boeFl,
+ txt:'Klassische Steuerung · 4 Triebwerke mit zusammen 1.104 kN · 285 t · Abheben bei 142 kt'},
+a388:{name:'Airbus A380',fbw:1,m:440000,S:845,b:79.75,L:72.7,T:1244000,CD0:.018,H:6.1,nz:-27.4,mz:2.4,tr:6.2,vr:140,v2:150,vref:138,vfe:[340,263,220,196,182],vmo:340,cr:290,roll:10,fl:jetFl,
+ txt:'Fly-by-wire · 4 Triebwerke mit zusammen 1.244 kN · 440 t · Abheben bei 140 kt'},
+c172:{name:'Cessna 172',prop:1,m:1050,S:16.2,b:11,L:8.28,T:2500,P:134000,CD0:.034,H:1.32,nz:-1.32,mz:.32,tr:1.27,vr:55,v2:65,vref:62,vfe:[163,110,85,85],vmo:163,cr:110,roll:38,
+ fl:[['0',0,0,1.55],['10',.25,.015,1.8],['20',.45,.035,1.98],['30',.6,.06,2.1]],txt:'Direkt gesteuert, Propeller mit 134 kW · 1,05 t · Abheben bei 55 kt'}};
+for(const a of Object.values(AC)){a.AR=a.b*a.b/a.S;a.k=1/(Math.PI*a.AR*.8);a.cla=5.7*a.AR/(a.AR+2.4)*(a.prop?1.08:1.05);a.cl0=a.prop?.3:.2;
+ a.I=[a.m*(a.L*.19)**2,a.m*((a.b+a.L)/2*.23)**2,a.m*(a.b*.125)**2];a.cmp=a.prop?.08:.22}
+class Sim{
+ constructor(k,ground){this.a=AC[k];this.k=k;this.ground=ground;this.p=new THREE.Vector3;this.v=new THREE.Vector3;this.q=new THREE.Quaternion;this.w=new THREE.Vector3;
+  this.in={x:0,y:0,r:0,thr:0,brk:0};this.fl=0;this.flp=0;this.gear=1;this.gp=1;this.spl=0;this.sp=0;this.n1=.2;this.trim=0;this.wind=new THREE.Vector3;this.gust=0;this.gv=new THREE.Vector3;this.t=0;this.nz=1;this.on=0;this.air=0;this.ap=null;this.ev=[];this.tail=0;this.rev=0;this.up=0;this.dT=0;this.cloud=0;this.fq=[-.3,-.3];this.fd=[0,0];this.az=0;this.alpha=0;this.beta=0;this.ias=0;this.bank=0;this.pitch=0;this.hdg=0;this.ra=0;this.dead=0}
+ place(x,y,z,hdg,V,gam=0){const a=this.a;this.q.setFromAxisAngle(new THREE.Vector3(0,1,0),-hdg);this.w.set(0,0,0);this.p.set(x,y,z);const f=new THREE.Vector3(0,0,-1).applyQuaternion(this.q);
+  if(V){this.flp=this.fl;this.gp=this.gear;const r=this.rho(y),cl=a.m*G*Math.cos(gam)/(.5*r*V*V*a.S),al=(cl-a.cl0-a.fl[this.fl][1])/a.cla;this.trim=al;
+   this.q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),al+gam));this.v.copy(f).multiplyScalar(V*Math.cos(gam)).setY(V*Math.sin(gam));
+   this.nz=Math.cos(gam);this.fq=[.7,.7];const cd=a.CD0+a.fl[this.fl][2]+this.gear*.018*(a.prop?0:1)+a.k*cl*cl,D=.5*r*V*V*a.S*cd+a.m*G*Math.sin(gam);this.in.thr=clamp(this.thrFor(D,V,r),0,1);this.n1=.2+.8*this.in.thr;this.air=9}
+  else{this.p.y=this.ground(x,z)+a.H;this.v.set(0,0,0);this.trim=a.fbw?0:.03}
+  this.ias=V*Math.sqrt(this.rho(y)/1.225);this.attitude()}
+ rho(h){return 1.225*288.15/(288.15+this.dT)*Math.pow(Math.max(.1,1-2.2558e-5*h),4.2559)}
+ thrMax(V,r){const a=this.a,s=r/1.225;if(a.prop)return Math.min(a.T,.8*a.P/Math.max(V,1))*(1.13*s-.13);const M=V/330;return a.T*Math.pow(s,.8)*(1-.9*M+.6*M*M)}
+ thrFor(D,V,r){return (Math.sqrt(clamp(D/this.thrMax(V,r)-.04,0,1)/.96))}
+ attitude(){const f=this._f=new THREE.Vector3(0,0,-1).applyQuaternion(this.q),r=this._r=new THREE.Vector3(1,0,0).applyQuaternion(this.q),u=this._u=new THREE.Vector3(0,1,0).applyQuaternion(this.q);
+  this.pitch=Math.asin(clamp(f.y,-1,1));this.hdg=Math.atan2(f.x,-f.z);this.bank=Math.atan2(-r.y,u.y)}
+ autopilot(dt){const A=this.ap,i=this.in,V=Math.max(this.v.length(),20),vs=this.v.y,vsC=clamp((A.alt-this.p.y)*.12,-9,this.a.prop?3:11);
+  const need=clamp((vsC-vs)/V,-.06,.06);i.y=clamp(need*(this.a.fbw?7:4)-this.w.x*(this.a.fbw?1:3),-.6,.6);
+  let e=A.hdg-this.hdg;e=Math.atan2(Math.sin(e),Math.cos(e));const bc=clamp(e*1.3,-.42,.42);i.x=clamp((bc-this.bank)*2.2+this.w.z*1.2,-.8,.8);
+  const acc=(this.ias-(this._li??this.ias))/dt;this._li=this.ias;this._ac=lerp(this._ac||0,acc,dt*1.5);i.thr=clamp(i.thr+dt*clamp((A.spd-this.ias)*.012-this._ac*.09,-.25,.25),0,1)}
+ step(dt){const a=this.a,i=this.in;if(this.dead)return;this.t+=dt;if(this.ap&&!this.on)this.autopilot(dt);
+  this.flp+=clamp(this.fl-this.flp,-dt*.22,dt*.22);this.gp+=clamp(this.gear-this.gp,-dt*.14,dt*.14);
+  const spT=this.spl||(this.on&&!a.prop&&i.thr<.05&&this.v.length()>10&&this.landed)?1:0;this.sp+=clamp(spT-this.sp,-dt*1.1,dt*1.1);
+  const nT=.2+.8*i.thr;if(a.prop)this.n1+=(nT-this.n1)*dt*3;else{const e=nT-this.n1,w=clamp(e*lerp(.45,1.5,sst(.25,.65,this.n1)),-.17,lerp(.075,.2,sst(.24,.5,this.n1)));this.nr=(this.nr||0)+(w-(this.nr||0))*Math.min(1,dt*3.2);this.n1=clamp(this.n1+this.nr*dt,.19,1.01)}
+  const h=this.p.y,r=this.rho(h),gz=this.ground(this.p.x,this.p.z);this.ra=h-a.H-gz;
+  // Wind: Reibungsschicht am Boden, Böen als gefiltertes Rauschen
+  const wf=lerp(.55,1,sst(0,300,this.ra));// Turbulenz kommt in Flecken: die Stärke wandert langsam, dazwischen bleibt die Luft ruhig
+  this.ev1=(this.ev1||0)*(1-dt/7)+(Math.random()+Math.random()-1)*Math.sqrt(dt)*.92;this.en=Math.exp(this.ev1*.85)*.62;if(this.gust){const k=dt*.7,s=this.gust*this.en*Math.sqrt(dt)*1.5;for(const c of 'xyz')this.gv[c]+=-this.gv[c]*k+(Math.random()+Math.random()-1)*s*(c=='y'?.6*sst(0,60,this.ra):1)}
+  const va=this.v.clone().addScaledVector(this.wind,-wf).sub(this.gv);va.y-=this.up;const qi=this.q.clone().invert(),vb=va.applyQuaternion(qi),V=vb.length(),Vs=Math.max(V,1);
+  const al=this.alpha=V>2?Math.atan2(-vb.y,-vb.z):0,be=this.beta=V>2?Math.asin(clamp(vb.x/Vs,-1,1)):0;this.ias=V*Math.sqrt(r/1.225);
+  const fi=Math.floor(this.flp),ft=this.flp-fi,f0=a.fl[fi],f1=a.fl[Math.min(fi+1,a.fl.length-1)],dCL=lerp(f0[1],f1[1],ft),dCD=lerp(f0[2],f1[2],ft),clm=lerp(f0[3],f1[3],ft);
+  const Q=.5*r*V*V,as=this.as=(clm-a.cl0-dCL)/a.cla;
+  let CL=a.cl0+dCL+a.cla*al;const over=al-as+.03;if(over>0){const pk=clm-.03*a.cla*.5;CL=lerp(pk+over*a.cla*.45*Math.exp(-over*14),1.1*Math.sin(2*Math.min(al,1.57)),sst(.03,.22,over))}if(CL<-.9)CL=-.9+Math.max(-.3,(CL+.9)*.1);
+  const stall=this.stall=al>as&&this.air>1;this.CLf=CL/clm;
+  CL*=1-.45*this.sp;const ge=clamp((this.ra+a.H*.6)/a.b,.05,1),gk=ge<1?(16*ge)**2/(1+(16*ge)**2):1,M=V/(340-h*.0041);
+  let CD=a.CD0+dCD+(a.prop?0:.018*this.gp)+a.k*gk*CL*CL+.045*this.sp+be*be*.6+(over>0?1.4*Math.sin(Math.max(al,0))**2:0)+(a.prop?0:20*Math.max(0,M-.8)**2*4);
+  this.mach=M;
+  const F=new THREE.Vector3,vh=vb.clone().divideScalar(Vs);
+  F.addScaledVector(vh,-Q*a.S*CD);const ld=new THREE.Vector3(1,0,0).cross(vh).normalize();if(V>1)F.addScaledVector(ld,Q*a.S*CL);F.x-=Q*a.S*.85*be;
+  const pw=clamp((this.n1-.2)/.8,0,1);let Th=this.thrMax(V,r)*(.04+.96*pw*pw);this.rev=this.on&&!a.prop&&i.brk&&i.thr<.05&&V>30?1:0;if(this.rev)Th=-a.T*.16;F.z-=Th;
+  // Lastvielfaches (Lift/Gewicht)
+  this.nz=lerp(this.nz,F.y/(a.m*G),dt*6);
+  // Steuerung und Stabilität als Winkelbeschleunigungen (Kurzperiode, Rolldämpfung, Windfahne)
+  const vr=a.vref*KT,qr=Math.min(Q/(.6125*vr*vr),5),sq=Math.sqrt(qr),p=-this.w.z,q=this.w.x,rr=-this.w.y;let aC,pC;const acc=new THREE.Vector3;
+  const fly=a.fbw&&this.air>.8;
+  if(fly){const ct=Math.cos(this.pitch),cb=Math.cos(this.bank),nzC=ct/Math.max(cb,.84)+(i.y>0?i.y*1.1:i.y*.9),qC=clamp((nzC-ct*cb)*G/Math.max(V,40),-.12,.12);
+   this.trim=clamp(this.trim+(qC-q)*dt*1.3,-.09,as-.045);aC=Math.min(this.trim+(qC-q)*.7,as-.04);
+   if(this.pitch>.5)aC-=(this.pitch-.5);
+   pC=i.x*a.roll*D2R;const lim=Math.abs(i.x)>.05?1.17:.576;if(Math.abs(this.bank)>lim)pC-=(this.bank-Math.sign(this.bank)*lim)*1.2}
+  else{aC=this.trim+i.y*(a.fbw?.2:.17);const cb=Math.cos(this.bank),tc=this.air>.8&&cb>.3?(1/Math.max(cb,.6)-1)*(this.trim+a.cl0/a.cla):0;/* Kurvenausgleich, nimmt dem Piloten das Ziehen in flachen Kurven ab */if(this.air>.8)this.trim=clamp(this.trim+(aC-this.trim)*dt*.5*Math.min(1,Math.abs(i.y)*3),-.08,.2);aC+=tc;pC=i.x*a.roll*D2R*Math.min(sq,1.4);if(Math.abs(i.x)<.05&&Math.abs(this.bank)>.5&&this.air>.8)pC-=(this.bank-Math.sign(this.bank)*.5)*.6;if(this.on)pC=i.x*.05}
+  const wn=(a.prop?2.6:lerp(1.5,1.05,sst(1e5,4e5,a.m)));
+  acc.x=wn*wn*qr*(aC-al)-1.5*wn*sq*q;if(stall)acc.x-=.25*qr;
+  const pd=(a.prop?5:2.2)*sq;let pa=pd*(pC-p)-(fly?0:.35*qr*be);if(stall)pa+=Math.sin(this.t*2.3+Math.sin(this.t*.9)*3)*.5*sst(as,as+.12,al);acc.z=-pa;
+  const rc=V>15&&!this.on?G*Math.sin(this.bank)*Math.cos(this.pitch)/V:0;acc.y=-((a.prop?3:.9)*qr*(be+i.r*.2)-(a.prop?2.2:1)*sq*(rr-rc));
+  if(this.on)acc.y*=.6;
+  // Fahrwerk
+  const FW=F.applyQuaternion(this.q);FW.y-=a.m*G;const TQ=new THREE.Vector3,was=this.on;this.on=0;let nose=0;
+  if(this.ra<a.H+6){const spd=this.v.length();this.attitude();
+   const pts=this.gp>.9?[[0,-a.H-a.cmp*.99-(a.nh||0),a.nz,a.mz/(a.mz-a.nz),1],[-a.tr,-a.H-a.cmp,a.mz,-a.nz/(a.mz-a.nz)/2,0],[a.tr,-a.H-a.cmp,a.mz,-a.nz/(a.mz-a.nz)/2,0]]:[];
+   const wW=this.w.clone().applyQuaternion(this.q);
+   for(const [x,y,z,sh,isN] of pts){const R=new THREE.Vector3(x,y,z).applyQuaternion(this.q),X=this.p.x+R.x,Z=this.p.z+R.z,gh=this.ground(X,Z),c=gh-(this.p.y+R.y);if(c<=0)continue;
+    if(gh<.6&&!onPaved(X,Z))return this.die('Ins Wasser geraten.');
+    const vc=wW.clone().cross(R).add(this.v),ks=sh*a.m*G/a.cmp,N=clamp(ks*c-vc.y*1.1*Math.sqrt(ks*sh*a.m),0,sh*a.m*G*9);
+    if(!isN){this.on=1;if(!was&&this.air>1.5)this.touch(-this.v.y)}else nose=1;
+    const f=this._f.clone().setY(0).normalize();if(isN){const st=clamp(i.x+i.r,-1,1)*lerp(.9,.03,sst(3,38,spd));f.applyAxisAngle(new THREE.Vector3(0,1,0),-st)}
+    const s=new THREE.Vector3(-f.z,0,f.x),vl=vc.dot(s),vf=vc.dot(f),rw=onPaved(X,Z),mu=rw?.75:.45;
+    const br=isN?0:i.brk*(rw?.42:.25),roll=rw?.014:.07,Fw=new THREE.Vector3(0,N,0).addScaledVector(s,-mu*N*vl/(Math.abs(vl)+.4)).addScaledVector(f,-(br+roll)*N*vf/(Math.abs(vf)+.4));
+    FW.add(Fw);TQ.add(R.cross(Fw))}
+   // Zelle: Heck, Bug, Flügelspitzen, Rumpf
+   for(const [x,y,z,w] of [[0,-a.H*.12,a.L*.5,'tail'],[0,-a.H*.35,-a.L*.44,'Bug'],[a.b*.48,a.b*(a.prop?.07:.035),a.b*.12,'rechte Tragfläche'],[-a.b*.48,a.b*(a.prop?.07:.035),a.b*.12,'linke Tragfläche'],[0,-a.H*.55,0,'Rumpf']]){
+    const R=new THREE.Vector3(x,y,z).applyQuaternion(this.q),c=this.ground(this.p.x+R.x,this.p.z+R.z)-(this.p.y+R.y);if(c<=0)continue;
+    if(w=='tail'&&this.v.y>-5&&this.ra<a.H){const N=clamp(c*a.m*G*2,0,a.m*G*.6),Fw=new THREE.Vector3(0,N,0);TQ.add(R.cross(Fw));if(!this.tail){this.tail=1;this.ev.push(['tail'])}continue}
+    return this.die(this.ground(this.p.x,this.p.z)<.6?'Ins Wasser gestürzt.':w=='Rumpf'&&this.gp<.9?'Mit eingefahrenem Fahrwerk aufgesetzt.':w=='tail'?'Mit dem Heck aufgeschlagen.':'Bodenberührung: '+w+'.')}}
+  if(hitBox(this.p.x,this.p.y,this.p.z,a.b*.35))return this.die('Mit einem Gebäude kollidiert.');
+  if(this.dead)return;
+  this.air=this.on||nose?0:this.air+dt;
+  TQ.applyQuaternion(qi);acc.x+=TQ.x/a.I[0];acc.y+=TQ.y/a.I[1];acc.z+=TQ.z/a.I[2];
+  this.v.addScaledVector(FW,dt/a.m);if(this.on&&i.thr<.03&&this.v.lengthSq()<.02)this.v.multiplyScalar(.9);
+  {// Tragflächen: Biegung folgt der Last, zwei Eigenformen, im Flug stark durch die Luft gedämpft
+   const Lw=clamp(this.nz,-1.5,3.5),az=(FW.y/a.m)/G;this.az=lerp(this.az,az,Math.min(1,dt*60));const fz={a320:1.9,b738:2,b38m:2,b744:1.15,a388:.95,c172:6}[this.k]*6.283,ro=(i.x*.1-p*a.b*.5/Math.max(V,30)*1.8)*(V>30?1:0),ad=lerp(.07,.42,sst(15,85,V)),rg=this.on?Math.min(V,70)*.0016*(rwyR(this)):0;
+   this.gs=this.gs||[0,0,0,0,0];this.f2=this.f2||[0,0];this.g2=this.g2||[0,0];const n=this.gs,rn=()=>Math.random()+Math.random()-1,sd=Math.sqrt(dt),tu=this.gust*this.en*(V>40?1:0);n[4]+=-n[4]*dt/1.1+rn()*sd*tu*.16;
+   for(const m of [0,1]){const s=m?1:-1;n[m]+=-n[m]*dt/.45+rn()*sd*tu*.13;const x=rn()*sd*(tu*.5+rg*6),tg=Lw-.3*(this.az+1)-s*ro+n[4]+n[m]-.2*this.sp*Math.max(Lw,0);this.fd[m]+=((tg-this.fq[m])*fz*fz-2*ad*fz*this.fd[m])*dt+x*1.6;this.fq[m]+=this.fd[m]*dt;const f=fz*3.1;this.g2[m]+=(-(this.f2[m]+(this.az-(this.azp??0))*.6)*f*f-2*(ad*.45+.03)*f*this.g2[m])*dt+x*3.2;this.f2[m]+=this.g2[m]*dt}this.azp=lerp(this.azp??0,this.az,Math.min(1,dt*4))}
+  this.p.addScaledVector(this.v,dt);this.w.addScaledVector(acc,dt);
+  const w=this.w,dq=new THREE.Quaternion(w.x*dt/2,w.y*dt/2,w.z*dt/2,1);this.q.multiply(dq).normalize();this.attitude()}
+ touch(vs){const a=this.a;this.landed=1;if(vs>5.6||Math.abs(this.bank)>.3)return this.die(`Zu harte Landung: ${Math.round(vs/FT*60)} ft/min.`);
+  this.ev.push(['touch',vs,this.p.x,this.p.z,this.ias/KT])}
+ die(why){if(!this.dead){this.dead=1;this.ev.push(['crash',why])}}
+}
+const rwyR=s=>onPaved(s.p.x,s.p.z)?1:3;
+/*END*/
+</script>
+<script src="v12/boot.js"></script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
+</html>
