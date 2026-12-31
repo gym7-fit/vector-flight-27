@@ -23,7 +23,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--cy);outline-off
 #boot h1{margin:0;font-size:34px;line-height:1.05}#boot p{margin:0;min-height:1.4em}#boot div{height:6px;width:min(320px,70vw);margin:auto;border-radius:3px;background:#0f181d;overflow:hidden}#boot button{min-height:48px;border-radius:6px;background:var(--ye);color:#161a1c;font-weight:700;padding:0 20px;justify-self:center}#boot pre{margin:0 auto;max-width:86vw;max-height:30vh;overflow:auto;text-align:left;font-size:13px;white-space:pre-wrap;color:#b9c8d0;user-select:text;-webkit-user-select:text}#boot pre:empty{display:none}#boot i{display:block;height:100%;background:var(--ye);transform-origin:0 0;transform:scaleX(0)}
 </style></head><body><div id="sa" aria-hidden="true" style="position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"></div><div id="app">
 <canvas id="gl" aria-label="3D-Ansicht"></canvas>
-<section id="boot"><h1>Vector Flight 27</h1><p>Flight Simulator · Fassung 13</p><div><i id="bp"></i></div><p id="bt" aria-live="polite">Wird geladen …</p><button id="bx" hidden>Noch einmal versuchen</button><pre id="bl"></pre></section>
+<section id="boot"><h1>Vector Flight 27</h1><p>Flight Simulator · Fassung 14</p><div><i id="bp"></i></div><p id="bt" aria-live="polite">Wird geladen …</p><button id="bx" hidden>Noch einmal versuchen</button><pre id="bl"></pre></section>
 
 <style>
 #menu{position:absolute;z-index:1;top:0;right:0;bottom:0;width:min(54%,470px);display:flex;flex-direction:column;padding:14px 16px;background:#56707ef7;border-left:2px solid #7d97a4;overflow-y:auto;touch-action:pan-x pan-y;scrollbar-width:thin}
@@ -54,8 +54,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--cy);outline-off
 <div id="t-steuer" hidden><div id="cfg"><h2>Steuern mit</h2><div class="seg two" id="c-ctl"><button data-v="touch">Touch-Knüppel</button><button data-v="tilt">Handy kippen</button></div><p id="c-msg" aria-live="polite"></p>
 <label>Empfindlichkeit<output id="c-so"></output><input type="range" id="c-sens" min="0.4" max="2" step="0.05"></label>
 <h2>Höhenruder</h2><div class="seg two" id="c-inv"><button data-v="0">Ziehen hebt die Nase</button><button data-v="1">Umgekehrt</button></div>
-<div id="c-fsw" hidden><h2>Bildschirm</h2><div class="seg two"><button id="c-fs">Vollbild an oder aus</button></div></div><h2>Grafik</h2><div class="seg" id="c-gq"><button data-v="auto">Automatisch</button><button data-v="scharf">Schärfer</button><button data-v="fluss">Flüssiger</button></div></div></div>
-<div id="t-info" hidden><p id="ver">Vector Flight 27, Fassung 13 vom 31.12.2026</p><p>Flugzeuge, Cockpits, Klänge, Gelände und Gebäude stammen aus freien Projekten für den FlightGear-Simulator. Sie wurden für diese Seite umgewandelt, neu lackiert und gekürzt und stehen weiter unter der GNU General Public License, Version 2, ohne jede Garantie. Alle Lackierungen hier sind erfunden.</p>
+<div id="c-fsw" hidden><h2>Bildschirm</h2><div class="seg two"><button id="c-fs">Vollbild an oder aus</button></div></div><h2>Kondensstreifen</h2><div class="seg two" id="c-ct"><button data-v="0">Nur in kalter Höhe</button><button data-v="1">Immer</button></div><h2>Grafik</h2><div class="seg" id="c-gq"><button data-v="auto">Automatisch</button><button data-v="scharf">Schärfer</button><button data-v="fluss">Flüssiger</button></div></div></div>
+<div id="t-info" hidden><p id="ver">Vector Flight 27, Fassung 14 vom 31.12.2026</p><p>Flugzeuge, Cockpits, Klänge, Gelände und Gebäude stammen aus freien Projekten für den FlightGear-Simulator. Sie wurden für diese Seite umgewandelt, neu lackiert und gekürzt und stehen weiter unter der GNU General Public License, Version 2, ohne jede Garantie. Alle Lackierungen hier sind erfunden.</p>
 <ul><li>A320, Cockpit und CFM56-5B-Klang (umgestimmt auch für die MAX 8): Josh Davidson, Jonathan Redpath, merspieler, Matthew Maring, Thorsten Herrmann, Semir Gebran. <a href="https://github.com/legoboyvdlp/A320-family">Quelle</a></li><li>737-800: Innis Cunningham, David Culp, Syd Adams, Michael Soitanen, YV3399-Team und andere. <a href="https://github.com/FGMEMBERS/737-800YV">Quelle</a>, <a href="https://github.com/FGMEMBERS/737-800">Klang</a></li><li>737 MAX 8 (Außenmodell und Cockpit, daraus auch das Cockpit der 737-800 abgeleitet): Israel Emmanuel (naviat), SP-NTX, Captain Jake, Semir Gebran, Marsdolphin und andere, nach einem Modell von omri_ha_muglob. Rumpf für diesen Simulator auf 39,5 m gekürzt, Fenster und Texturen neu gezeichnet. <a href="https://github.com/REXO-77/737-MAX">Quelle</a></li><li>747-400: Gijs de Rooy mit Alexander Barrett, Jonathan Redpath und anderen. <a href="https://github.com/FGMEMBERS/747-400">Quelle</a></li><li>A380: Ampere K. Hardraade, Innis Cunningham, Fahim Dalvi, S. Hamilton, Narendran Muraleedharan und andere. <a href="https://github.com/FGMEMBERS/A380-omega">Quelle</a></li><li>Cessna 172P: c172p-team. <a href="https://github.com/c172p-team/c172p">Quelle</a></li><li>Großraumkabine und Trent-Klang: IDG-A33X-Team. <a href="https://github.com/legoboyvdlp/IDG-A33X">Quelle</a></li><li>Gelände, Gebäude, Bäume und Bodentexturen: FlightGear-Basisdaten und TerraSync. <a href="https://github.com/fgx-bot/fgx-fgdata">Quelle</a></li></ul><claude-share></claude-share><p><a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html">Lizenztext</a>. Er liegt dieser Seite auch als LICENSE.txt bei, die Umwandlungsskripte im Ordner src.</p></div>
 <button id="go" disabled>Lädt …</button>
 </section>
@@ -103,6 +103,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--cy);outline-off
 #dlg>div{background:var(--pan);border-radius:10px;padding:18px;max-width:560px;width:100%;max-height:100%;overflow:auto;touch-action:pan-y}
 #dlg h2{margin:0 0 10px;font-size:26px;line-height:1.1}#dlg p{margin:0 0 14px;white-space:pre-line}
 #d-b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#d-b button{min-height:48px;border-radius:6px;background:var(--pan2)}#d-b .m{background:var(--ye);color:#161a1c;font-weight:700;grid-column:1/-1}
+#ap{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(700px,calc(100% - 20px));max-width:none!important;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.15fr)!important;gap:5px!important}#ap div{grid-template-columns:36px 1fr 36px!important;background:#0b1318c9!important;touch-action:none}#ap div.k{grid-template-columns:.8fr 1.2fr!important;font-size:12px}#ap .k button{font-size:12px;line-height:1.15;height:44px}#ap .k b{color:var(--ink);font-size:14px}#ap #ap-on{background:#26343c;border-radius:6px}#ap #ap-on.on{background:#1f7a38}#ap span{padding:4px 0}
+#lit{position:absolute;left:50%;transform:translateX(-50%);bottom:58px;width:min(660px,calc(100% - 200px));display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;background:#0b1318e0;border-radius:8px;padding:7px;z-index:3}#lit button{pointer-events:auto;min-height:42px;border-radius:6px;background:var(--pan2);font-size:12px;line-height:1.2;padding:2px}#lit b{display:block;font-size:13px}#lit [aria-pressed=true]{background:#dfe9ee!important}
 /* schlanke Bedienung: durchscheinend, blendet sich nach 5 s ohne Berührung aus */
 #menu{padding-right:calc(16px + var(--sr,0px))}
 #fly .hit,#btn,#cb,#pb,#top,#thr,#stk,#rb,#yk{transition:opacity .45s}
@@ -119,7 +121,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--cy);outline-off
 <div id="win" hidden aria-hidden="true"><i></i></div>
 <div id="top"><div>Fahrt kt<b id="h-s">0</b></div><div>Höhe ft<b id="h-a">0</b></div><div>ft/min<b id="h-v">0</b></div><div>Kurs<b id="h-h">284°</b></div></div>
 <button id="pb" aria-label="Pause"><i></i><i></i></button>
-<div id="ap" hidden></div>
+<div id="ap" hidden></div><div id="lit" hidden></div>
 <div id="msg"><div><span id="warn"></span></div><span id="tip"></span></div>
 <div id="load" hidden></div>
 <button id="cb" class="hit">Ansicht<b></b></button>
@@ -157,7 +159,7 @@ for(const a of Object.values(AC)){a.AR=a.b*a.b/a.S;a.k=1/(Math.PI*a.AR*.8);a.cla
  a.I=[a.m*(a.L*.19)**2,a.m*((a.b+a.L)/2*.23)**2,a.m*(a.b*.125)**2];a.cmp=a.prop?.08:.22}
 class Sim{
  constructor(k,ground){this.a=AC[k];this.k=k;this.ground=ground;this.p=new THREE.Vector3;this.v=new THREE.Vector3;this.q=new THREE.Quaternion;this.w=new THREE.Vector3;
-  this.in={x:0,y:0,r:0,thr:0,brk:0};this.fl=0;this.flp=0;this.gear=1;this.gp=1;this.spl=0;this.sp=0;this.n1=.2;this.trim=0;this.wind=new THREE.Vector3;this.gust=0;this.gv=new THREE.Vector3;this.t=0;this.nz=1;this.on=0;this.air=0;this.ap=null;this.ev=[];this.tail=0;this.rev=0;this.up=0;this.dT=0;this.cloud=0;this.fq=[-.3,-.3];this.fd=[0,0];this.az=0;this.alpha=0;this.beta=0;this.ias=0;this.bank=0;this.pitch=0;this.hdg=0;this.ra=0;this.dead=0}
+  this.in={x:0,y:0,r:0,thr:0,brk:0};this.fl=0;this.flp=0;this.gear=1;this.gp=1;this.spl=0;this.sp=0;this.n1=.2;this.trim=0;this.wind=new THREE.Vector3;this.gust=0;this.gv=new THREE.Vector3;this.t=0;this.nz=1;this.on=0;this.air=0;this.ap=null;this.mcp=null;this._c=null;this.ev=[];this.tail=0;this.rev=0;this.up=0;this.dT=0;this.cloud=0;this.fq=[-.3,-.3];this.fd=[0,0];this.az=0;this.alpha=0;this.beta=0;this.ias=0;this.bank=0;this.pitch=0;this.hdg=0;this.ra=0;this.dead=0}
  place(x,y,z,hdg,V,gam=0){const a=this.a;this.q.setFromAxisAngle(new THREE.Vector3(0,1,0),-hdg);this.w.set(0,0,0);this.p.set(x,y,z);const f=new THREE.Vector3(0,0,-1).applyQuaternion(this.q);
   if(V){this.flp=this.fl;this.gp=this.gear;const r=this.rho(y),cl=a.m*G*Math.cos(gam)/(.5*r*V*V*a.S),al=(cl-a.cl0-a.fl[this.fl][1])/a.cla;this.trim=al;
    this.q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),al+gam));this.v.copy(f).multiplyScalar(V*Math.cos(gam)).setY(V*Math.sin(gam));
@@ -169,10 +171,18 @@ class Sim{
  thrFor(D,V,r){return (Math.sqrt(clamp(D/this.thrMax(V,r)-.04,0,1)/.96))}
  attitude(){const f=this._f=new THREE.Vector3(0,0,-1).applyQuaternion(this.q),r=this._r=new THREE.Vector3(1,0,0).applyQuaternion(this.q),u=this._u=new THREE.Vector3(0,1,0).applyQuaternion(this.q);
   this.pitch=Math.asin(clamp(f.y,-1,1));this.hdg=Math.atan2(f.x,-f.z);this.bank=Math.atan2(-r.y,u.y)}
- autopilot(dt){const A=this.ap,i=this.in,V=Math.max(this.v.length(),20),vs=this.v.y,vsC=clamp((A.alt-this.p.y)*.12,-9,this.a.prop?3:11);
-  const need=clamp((vsC-vs)/V,-.06,.06);i.y=clamp(need*(this.a.fbw?7:4)-this.w.x*(this.a.fbw?1:3),-.6,.6);
-  let e=A.hdg-this.hdg;e=Math.atan2(Math.sin(e),Math.cos(e));const bc=clamp(e*1.3,-.42,.42);i.x=clamp((bc-this.bank)*2.2+this.w.z*1.2,-.8,.8);
-  const acc=(this.ias-(this._li??this.ias))/dt;this._li=this.ias;this._ac=lerp(this._ac||0,acc,dt*1.5);i.thr=clamp(i.thr+dt*clamp((A.spd-this.ias)*.012-this._ac*.09,-.25,.25),0,1)}
+ // Vorwahl wie am Bedienfeld unter der Blende: hdg, alt, spd, vs (null = automatisch), bl (größte Querneigung)
+ preset(hdg,alt,spd){return this.mcp={hdg,alt,spd,vs:null,bl:25*D2R,ed:{}}}
+ engage(){const m=this.mcp??this.preset(this.hdg,this.p.y,this.ias),e=m.ed;if(!e.hdg)m.hdg=this.hdg;if(!e.spd)m.spd=clamp(this.ias,this.a.vref*KT,this.a.vmo*KT);if(!e.alt&&(this.v.y>1?m.alt<this.p.y+30:this.v.y<-1?m.alt>this.p.y-30:1))m.alt=Math.max(90,Math.round((this.p.y-this.a.H+this.v.y*14)/FT/100)*100*FT+this.a.H);
+  this._c={iv:0,vs:this.v.y,bk:this.bank,br:0,sp:this.ias,al:0};this._li=undefined;this._ac=0;this.ap=m}
+ autopilot(dt){const A=this.ap,i=this.in,a=this.a,V=Math.max(this.v.length(),20),vs=this.v.y,c=this._c??={iv:0,vs,bk:this.bank,br:0,sp:this.ias,al:0},dy=A.alt-this.p.y;
+  // Höhe: gewählte Sinkrate oder Automatik, rechtzeitig und weich abgefangen
+  const up=a.prop?3:lerp(15,6.5,clamp(this.p.y/11000,0,1))*clamp((this.ias-A.spd*.86)/(A.spd*.1),0,1),cap=.055*Math.abs(dy)+.02;let vt;if(A.vs!=null&&A.vs*dy>0){vt=Math.sign(A.vs)*Math.min(Math.abs(A.vs),cap);if(Math.abs(dy)<25)A.vs=null}else if(A.vs!=null&&Math.abs(A.vs)>.1)vt=A.vs;else vt=clamp(Math.sign(dy)*cap,a.prop?-3.5:-10,up);
+  const aT=clamp((vt-c.vs)*.55,-.75,.75);c.al+=(aT-c.al)*Math.min(1,dt*1.3);c.vs+=c.al*dt;const need=clamp((c.vs-vs)/V,-.05,.05);c.iv=clamp((c.iv||0)+need*dt*(a.fbw?1:.9),-.12,.12);i.y=clamp(need*(a.fbw?7:4)-this.w.x*(a.fbw?1:3)+c.iv+(1/Math.max(.7,Math.cos(this.bank))-1)*(a.fbw?.1:.5)+c.al/V*(a.fbw?2.5:4),-.6,.6);
+  // Kurs: Querneigung baut sich mit höchstens 4 Grad je Sekunde auf und ab
+  let e=A.hdg-this.hdg;e=Math.atan2(Math.sin(e),Math.cos(e));const bt=clamp(e*1.15,-A.bl,A.bl),rt=clamp((bt-c.bk)*.75,-.07,.07);c.br+=(rt-c.br)*Math.min(1,dt*1.5);c.bk+=c.br*dt;i.x=clamp((c.bk-this.bank)*2.2+this.w.z*1.2+c.br*(a.fbw?1.2:1.6),-.6,.6);
+  // Fahrt: Sollwert wandert mit 1,2 kt je Sekunde
+  c.sp+=clamp(A.spd-c.sp,-.62*dt,.62*dt);if(Math.abs(c.sp-this.ias)>12)c.sp=this.ias+Math.sign(c.sp-this.ias)*12;const acc=(this.ias-(this._li??this.ias))/dt;this._li=this.ias;this._ac=lerp(this._ac||0,acc,dt*1.5);i.thr=clamp(i.thr+dt*clamp((c.sp-this.ias)*.02-this._ac*.1,-.14,.14),0,1)}
  step(dt){const a=this.a,i=this.in;if(this.dead)return;this.t+=dt;if(this.ap&&!this.on)this.autopilot(dt);
   this.flp+=clamp(this.fl-this.flp,-dt*.22,dt*.22);this.gp+=clamp(this.gear-this.gp,-dt*.14,dt*.14);
   const spT=this.spl||(this.on&&!a.prop&&i.thr<.05&&this.v.length()>10&&this.landed)?1:0;this.sp+=clamp(spT-this.sp,-dt*1.1,dt*1.1);
@@ -244,6 +254,5 @@ class Sim{
 const rwyR=s=>onPaved(s.p.x,s.p.z)?1:3;
 /*END*/
 </script>
-<script src="v12/boot.js"></script>
+<script src="v14/boot.js"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
-</html>

@@ -173,10 +173,39 @@ def ext():
                 q=p['v'][[a[0] for a in r]];n=sum(np.cross(q[i],q[(i+1)%len(q)]) for i in range(len(q)))
                 for a in r:k=tuple(np.round(p['v'][a[0]],3));o[k]=o.get(k,0)+n
             return o
-        L=D[e+'opening'];A=fn(L);L['crease']=85;L['rund']=dict(tol=.0009,mx=4)
+        # Lippe neu: runder Nasenquerschnitt (Ellipsenbogen) zwischen Haubennaht und Einlaufkanal
+        L=D[e+'opening'];w=L['v'];xo=w[:,0].max();K=np.round(w,3);C0=D[e+'cowl']['v'];cy=(C0[:,1].min()+C0[:,1].max())/2;cz=(D[e+'interior']['v'][:,2].min()+D[e+'interior']['v'][:,2].max())/2
+        ks=lambda p:{tuple(z) for z in np.round(p['v'],3)}
+        O=np.array(sorted({tuple(z) for z in K}&ks(D[e+'cowl'])));I=np.array(sorted({tuple(z) for z in K}&ks(D[e+'interior'])))
+        O_ring,I_ring=O.copy(),I.copy()
+        def ringf(Q):
+            an=np.arctan2(Q[:,2]-cz,Q[:,1]-cy);o=np.argsort(an);an=an[o];q=Q[o];from scipy.interpolate import CubicSpline as CS
+            _,iu=np.unique(np.round(an,2),return_index=True);an=an[iu];q=q[iu];r=np.hypot(q[:,1]-cy,q[:,2]-cz);cs=CS(np.r_[an,an[0]+2*np.pi],np.c_[np.r_[r,r[0]],np.r_[q[:,0],q[0,0]]],bc_type='periodic')
+            def from_(t):
+                z=cs((t-an[0])%(2*np.pi)+an[0]);return np.array([z[1],cy+z[0]*np.cos(t),cz+z[0]*np.sin(t)])
+            return from_
+        fo,fi=ringf(O),ringf(I);N=96;tt=np.linspace(-np.pi,np.pi,N,endpoint=False);rows=[]
+        prof=[('o',u) for u in np.linspace(0,1,13)]+[('i',u) for u in np.linspace(1,0,10)[1:]]
+        xn=w[:,0].min()
+        for typ,u in prof:
+            r=[]
+            for t in tt:
+                a_,b_=fo(t),fi(t);nz=a_*.42+b_*.58;nz[0]=xn+(a_[0]-O[:,0].mean())*.5;q0=a_ if typ=='o' else b_
+                ph=u*np.pi/2;p=np.empty(3);p[0]=q0[0]+(nz[0]-q0[0])*np.sin(ph)**.92;p[1:]=nz[1:]+(q0[1:]-nz[1:])*np.cos(ph)**.92;r.append(p)
+            rows.append(r)
+        from max8 import loft as lf
+        v,F=lf(rows);v=np.array(v);c=np.array([v[:,0].mean(),cy,cz]);n0=np.cross(v[F[0][1]]-v[F[0][0]],v[F[0][2]]-v[F[0][0]]);out=n0@np.r_[0,v[F[0][0]][1:]-c[1:]]>0;F=F if out else [f[::-1] for f in F]
+        # Nahtpunkte der alten Ringe exakt treffen, damit keine Ritze bleibt
+        L['v']=v;L['s']=[(16,0,[(i,0,0) for i in f]) for f in F];L['mats']=L['mats'][:1]
         for o in('cowl','interior'):
-            O=D[e+o];b=fn(O);fx_={k:(A[k]+b[k])/np.linalg.norm(A[k]+b[k]) for k in A if k in b};print(e+o,'Nahtpunkte',len(fx_))
-            for p in(L,O):p.setdefault('nfix',{}).update(fx_)
-            O['rund']=dict(tol=.0015,mx=3);O['crease']=max(O['crease'] or 0,40)
+            Z=D[e+o]['v'];R_=O if o=='cowl' else I;f_=fo if o=='cowl' else fi
+        A=fn(L);L['crease']=85;L['rund']=dict(tol=.004,mx=1);print('Lippe',xn,xo,len(O),len(I),out)
+        for o in('cowl','interior'):
+            Op=D[e+o];b=fn(Op);Rg=O_ring if o=='cowl' else I_ring;rw=np.array(rows[0] if o=='cowl' else rows[-1]);u_=lambda z:z/np.linalg.norm(z)
+            lk=[tuple(np.round(z,3)) for z in rw];ln=np.array([u_(A[z]) for z in lk]);la=np.arctan2(rw[:,2]-cz,rw[:,1]-cy);ck=[tuple(z) for z in Rg if tuple(z) in b];cn=np.array([u_(b[z]) for z in ck]);ca=np.array([np.arctan2(z[2]-cz,z[1]-cy) for z in ck]);oo=np.argsort(ca);ca,cn=ca[oo],cn[oo];ck=[ck[i] for i in oo]
+            ip=lambda t,x,y:u_(np.array([np.interp(t,np.r_[x-2*np.pi,x,x+2*np.pi],np.tile(y[:,c],3)) for c in range(3)]));lo_=np.argsort(la)
+            fL={k:u_(n+ip(t,ca,cn)) for k,n,t in zip(lk,ln,la)};fC={k:u_(n+ip(t,la[lo_],ln[lo_])) for k,n,t in zip(ck,cn,ca)};print(e+o,'Naht',len(fL),len(fC))
+            L.setdefault('nfix',{}).update(fL);Op.setdefault('nfix',{}).update(fC);O=Op
+            O['rund']=dict(tol=.0009,mx=4,bd=-4.3);O['crease']=max(O['crease'] or 0,40)
     X.main('b38m',ps,'b38m')
 if __name__=='__main__' and 'ext' in sys.argv:ext()

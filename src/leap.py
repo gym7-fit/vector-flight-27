@@ -38,6 +38,8 @@ if __name__=='__main__':
         T,N=split(sp);out(f'b38m_{k}_wh',eq(mix((rate(T,wh),1),(rate(N,wh),.42),(N,.16)),[(60,-14),(180,-4),(500,0),(1500,0),(4000,-7),(12000,-16)]))
         T,N=split(bu);b=mix((rate(T,bz),1),(rate(N,bz),.5));f1=18*70.4
         b=peak(peak(b,f1,7),2*f1,-9);out(f'b38m_{k}_bz',eq(b,[(40,-8),(120,0),(600,2),(1500,0),(2600,-5),(9000,-13)]),st=.05)
+        # Röhren: tiefe Wellenordnungen der echten Aufnahme, angeraut und langsam schwebend
+        B=rate(bu,bz);g=eq(B,[(35,-30),(60,-2),(90,2),(260,3),(460,4),(760,0),(1150,-9),(1900,-24)]);g=u(g);n=len(g);t_=np.arange(n)/SR;g=np.tanh(g*1.9)*(1+.28*np.sin(2*np.pi*5.86*t_)*np.sin(2*np.pi*.7*t_+1));R0=u(eq(ru,[(40,-8),(110,1),(500,3),(1000,-8),(3000,-26)]));g=mix((g,1),(np.tile(R0,int(np.ceil(n/len(R0))))[:n],.55));out(f'b38m_{k}_gr',eq(g,[(40,-6),(100,0),(700,0),(1500,-8),(6000,-24)]),st=.05)
         out(f'b38m_{k}_lo',eq(rate(lo,.93),[(40,-5),(150,0),(1200,-1),(5000,-6),(14000,-13)]))
         out(f'b38m_{k}_ru',eq(ru,[(40,1),(200,1),(900,-1),(3000,-5),(12000,-11)]))
     json.dump(J,open(R+'index.json','w'),separators=(',',':'));print({n:J[n] for n in J if 'b38m' in n})

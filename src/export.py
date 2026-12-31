@@ -137,7 +137,7 @@ def tri(p):
                 r=R[j];P.append(v[r[0]]);N.append(ns[j]);T.append((r[1]*p['rep'][0]+p['off'][0],r[2]*p['rep'][1]+p['off'][1]));C.append((*rgb,1-tr))
             D.append(bool(f&32))
     return tuple(np.array(q) for q in(P,N,T,C,D))
-def rund(P,N,T,C,D,tol=.0035,mx=3):
+def rund(P,N,T,C,D,tol=.0035,mx=3,bd=None):
     """Kanten dort teilen, wo die Rundung sichtbar abweicht, neue Punkte auf die gewölbte Fläche legen (PN-Dreiecke)"""
     for _ in range(mx):
         n=len(P)//3
@@ -147,6 +147,7 @@ def rund(P,N,T,C,D,tol=.0035,mx=3):
             t=c//3;d=t*3+(c+1)%3 if (c+1)%3 else t*3;d=t*3+((c-t*3)+1)%3;a,b=K[c],K[d];e.setdefault((min(a,b),max(a,b)),[]).append((c,d) if a<b else (d,c))
         M={}
         for k,l in e.items():
+            if len(l)==1 and bd is not None and P[l[0][0]][0]<bd and P[l[0][1]][0]<bd:l=[l[0],l[0]]
             if len(l)!=2:continue
             (a,b),(c,d)=l
             if N[a]@N[c]<.995 or N[b]@N[d]<.995:continue

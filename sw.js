@@ -1,5 +1,5 @@
 // Offline-Speicher: Programmteile sofort, Flugzeuge beim ersten Laden
-const C='vector-13',CORE=["LICENSE.txt", "data/welt-4b66e62e.bin", "icon-180.png", "icon-192.png", "icon-512.png", "index.html", "lib/three.min.js", "manifest.webmanifest", "v12/boot.js", "v12/cabin.js", "v12/fx.js", "v12/gfx.js", "v12/main.js", "v12/planes.js", "v12/sound.js", "v12/weather.js", "v12/world.js"];
+const C='vector-14',CORE=["LICENSE.txt", "data/welt-4b66e62e.bin", "icon-180.png", "icon-192.png", "icon-512.png", "index.html", "lib/three.min.js", "manifest.webmanifest", "v14/boot.js", "v14/cabin.js", "v14/ext.js", "v14/fx.js", "v14/gfx.js", "v14/main.js", "v14/planes.js", "v14/sound.js", "v14/traffic.js", "v14/weather.js", "v14/world.js"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=C&&x!='vector-daten').map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!='GET'||u.origin!=location.origin)return;const d=u.pathname.includes('/data/');
