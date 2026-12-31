@@ -190,8 +190,11 @@ def ext():
         for typ,u in prof:
             r=[]
             for t in tt:
-                a_,b_=fo(t),fi(t);nz=a_*.42+b_*.58;nz[0]=xn+(a_[0]-O[:,0].mean())*.5;q0=a_ if typ=='o' else b_
-                ph=u*np.pi/2;p=np.empty(3);p[0]=q0[0]+(nz[0]-q0[0])*np.sin(ph)**.92;p[1:]=nz[1:]+(q0[1:]-nz[1:])*np.cos(ph)**.92;r.append(p)
+                a_,b_=fo(t),fi(t);nz=a_*.28+b_*.72;nz[0]=xn+(a_[0]-O[:,0].mean())*.5;q0=a_ if typ=='o' else b_
+                ph=u*np.pi/2;p=np.empty(3);p[0]=q0[0]+(nz[0]-q0[0])*np.sin(ph)**.92;p[1:]=nz[1:]+(q0[1:]-nz[1:])*np.cos(ph)**.92
+                if typ=='o':w_=1-u;p[0]=nz[0]+(a_[0]-nz[0])*w_*w_;p[1:]=nz[1:]+(a_[1:]-nz[1:])*(1.38*w_-.38*w_*w_)  # Verjüngung wie beim Vorbild, runde Nase
+                else:p[0]=q0[0]+(nz[0]-q0[0])*np.sin(ph);p[1:]=nz[1:]+(q0[1:]-nz[1:])*np.cos(ph)
+                r.append(p)
             rows.append(r)
         from max8 import loft as lf
         v,F=lf(rows);v=np.array(v);c=np.array([v[:,0].mean(),cy,cz]);n0=np.cross(v[F[0][1]]-v[F[0][0]],v[F[0][2]]-v[F[0][0]]);out=n0@np.r_[0,v[F[0][0]][1:]-c[1:]]>0;F=F if out else [f[::-1] for f in F]
