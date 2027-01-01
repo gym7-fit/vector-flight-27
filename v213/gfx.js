@@ -14,13 +14,17 @@ const n3=new THREE.Data3DTexture(DATA.noise3,64,64,64);n3.format=THREE.RGFormat;
 const HF={type:THREE.HalfFloatType,magFilter:THREE.LinearFilter,minFilter:THREE.LinearFilter,generateMipmaps:false,depthBuffer:false},mkRT=(w,h,o)=>new THREE.WebGLRenderTarget(w,h,{...HF,...o});
 const skyRT=mkRT(192,96);skyRT.texture.wrapS=THREE.RepeatWrapping;
 const V3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
-const U={sunD:{value:V3(0,1,0)},sTop:{value:new THREE.Color},sHor:{value:new THREE.Color},sunC:{value:new THREE.Color},night:{value:0},apC:{value:new THREE.Vector2(9e9,0)},nT:{value:nTex},skyT:{value:skyRT.texture},time:{value:0},wM:{value:new THREE.Vector4},wL:{value:new THREE.Vector4},cir:{value:0},wet:{value:0},flash:{value:0},flat:{value:0}};
+const U={sunD:{value:V3(0,1,0)},sTop:{value:new THREE.Color},sHor:{value:new THREE.Color},sunC:{value:new THREE.Color},night:{value:0},apC:{value:new THREE.Vector2(9e9,0)},nT:{value:nTex},skyT:{value:skyRT.texture},time:{value:0},wM:{value:new THREE.Vector4},wL:{value:new THREE.Vector4},cir:{value:0},wet:{value:0},flash:{value:0},flat:{value:0},cvT:{value:null},cvB:{value:new THREE.Vector4(0,0,1/512e3,0)}};
+// Großräumige Wolkenverteilung (512 km, 2 km je Punkt): R Abweichung der Bedeckung, G/B Verzerrung. Gefüllt in weather.js aus Zufall oder Satellitenbild
+const CVN=256,cvD=new Uint8Array(CVN*CVN*4).fill(128);U.cvT.value=new THREE.DataTexture(cvD,CVN,CVN);{const t=U.cvT.value;t.magFilter=t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true}
 // gemeinsame Bausteine. BAD: ungültige Werte (NaN, unendlich) am Bitmuster erkennen; Vergleiche wie x!=x optimieren manche Grafiktreiber weg
 const BAD=`bool bad(vec3 v){return any(equal(floatBitsToUint(v)&uvec3(0x7f800000u),uvec3(0x7f800000u)));}`;
-const SKY=`uniform vec3 sunD,sTop,sHor,sunC;uniform vec2 apC;uniform float night,time,cir,wet,flash,flat_;uniform vec4 wM,wL;uniform sampler2D nT,skyT;
+const SKY=`uniform vec3 sunD,sTop,sHor,sunC;uniform vec2 apC;uniform float night,time,cir,wet,flash,flat_;uniform vec4 wM,wL,cvB;uniform sampler2D nT,skyT,cvT;
 float sq_(float x){return x*x;}
+// Rauschen ohne sichtbare Wiederholung: drei verdrehte, gegeneinander verzerrte Maßstäbe ohne gemeinsames Vielfaches. s: mittlere Fleckgröße in Metern
+float wz(vec2 p,float s){vec2 q=p/s;float a=texture2D(nT,vec2(q.x*.28+q.y*.96,q.y*.28-q.x*.96)*.0371+.17).g;vec2 k=vec2(a,texture2D(nT,q.yx*.0529+.63).r)-.5;float b=texture2D(nT,vec2(q.x*.8-q.y*.6,q.x*.6+q.y*.8)*.1873+k*1.9).r,c=texture2D(nT,vec2(q.x*.43+q.y*.9,q.y*.43-q.x*.9)*.713+k.yx*2.7).g;return clamp((a*.34+b*.4+c*.26-.5)*1.75+.5,0.,1.);}
 vec3 skyCol(vec3 d){float y=max(d.y,0.);return texture2D(skyT,vec2(atan(d.x,abs(d.z)<1e-6?-1e-6:-d.z)*.15915494,.5+.5*sqrt(asin(min(y,1.))*.63661977))).rgb;}
-float cuMap(vec2 p){vec2 u=(p+wM.xy)/15000.;float a=texture2D(nT,u+vec2(wM.w*.05,0.)).r,b=texture2D(nT,u*2.3+vec2(.37,-wM.w*.11)).g,m=a*.62+b*.38;return smoothstep(1.02-wM.z*.98,1.32-wM.z*.72,m+.18*wM.z);}
+float cuMap(vec2 p){vec2 q=p+wM.xy,u=q/15000.;vec3 g=texture2D(cvT,(q-cvB.xy)*cvB.z+.5).rgb-.50196;float C=clamp(wM.z+g.r*2.*mix(wM.z*(1.-wM.z)*1.3,1.,cvB.w),0.,.99);float a=texture2D(nT,u+g.gb*1.3+vec2(wM.w*.05,0.)).r,b=texture2D(nT,vec2(u.x*.6-u.y*.8,u.x*.8+u.y*.6)*2.37-g.bg*1.7+vec2(.37,-wM.w*.11)).g,e=texture2D(nT,vec2(u.x*.37+u.y*.93,u.y*.37-u.x*.93)*.417+g.gb*.6+.71).r,m=(a*.36+e*.34+b*.3-.517)*1.255+.518;return smoothstep(1.02-C*.98,1.32-C*.72,m+.18*C);}
 float cloudSh(vec3 p){if(p.y>wL.x)return 1.;float s=max(sunD.y,.08);vec2 q=p.xz+sunD.xz/s*min(wL.x-p.y,9000.);return 1.-.82*smoothstep(.04,.45,cuMap(q));}
 `;
 U.flat_=U.flat;

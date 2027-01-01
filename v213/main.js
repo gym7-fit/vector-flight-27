@@ -268,7 +268,7 @@ let cloudD=0,cloudC=V3(),cabZ=0,cabT=9,fast=0,qMax=1,last=0,ut=0,slow=0,acc=0,fr
 const s_787=()=>sim.k=='b789';
 const RP_=()=>typeof RP!='undefined'&&RP.on;
 function frame(now){requestAnimationFrame(frame);const raw=(now-last)/1000;last=now;const dt=clamp(raw,0,.05);T+=dt;const run=mode=='fly'&&!paused;if(RP_()&&mode=='fly')rpStep(dt);
- if(run||mode=='menu')WX.step(dt);liveStep(dt);if(run){WX.apply(sim);if(sim.cloud>.1&&sim.gust>.5)shake=Math.max(shake,sim.cloud*.5)}
+ if(run||mode=='menu')WX.step(dt);if(sim)CV.upd(sim);liveStep(dt);if(run){WX.apply(sim);if(sim.cloud>.1&&sim.gust>.5)shake=Math.max(shake,sim.cloud*.5)}
  if(run){audio.wake();controls(dt);const rt=SR.r,dS=dt*rt;brakeStep(dt);sysStep(dS);opsStep(dS);routeStep(dS);apprStep(dS);pushStep(dt);acc+=dS;const h=sim.ra>45&&!sim.on?1/100:1/200;while(acc>=h){sim.step(h);acc-=h}events();audio.upd(dt);audio.calls();if(sim.ap)syncThr();if(sim.on&&sim.v.length()>8&&view)shake=Math.max(shake,Math.min(.14,.03+sim.v.length()*.0014)*(sim.rgh>2?3:1));
   if((ut+=dt)>.05){ut=0;ui();if(view==1&&!sim.a.prop){drawPFD();scr.pfd.t.needsUpdate=true;const k=fr++%4;if(k==0)drawND();else if(k==1)drawENG();else if(k==2)drawSYS();else if(!dn){drawMFD();dn=1}else if(s_787()&&fr%24==3)drawAUX();else if(fr%16==0)drawFMC();drawMCP()}}}
  if(!sim.dead||mode=='menu')animate(model,sim,RP_()?(RP.pl?dt*Math.min(4,Math.abs(RP.sp)):0):paused?0:dt,T,U.night.value);if(pit&&view==1&&mode=='fly'){pit.quaternion.copy(sim.q);pit.position.copy(sim.p);if(sim.k=='a21n')pit.position.addScaledVector(sim._f,4.296);const S=model.userData.A?.sig;if(S)evalNodes(pit.userData.A,S,1)}

@@ -23,7 +23,7 @@ vec3 asp=vec3(.07,.0715,.075)*(.78+.42*n3.r)*mix(1.,.7+.6*n4.b,near)*mix(1.,.72+
 if(apB.z>0.){float b_=texture2D(apM,(P-apB.xy)*apB.zw+.5).b;col*=1.-b_*.2*(.55+.7*n3.g);}if(fa>.5)col*=1.-.2*smoothstep(.62,.85,n4.r*.55+n3.r*.5)*near;
 gA=1.-fa*smoothstep(7000.,12000.,dist);if(gA<.01)discard;`)+`
 col*=1.-wet*.42;float cs=cloudSh(vWP);diffuseColor.rgb=col;diffuseColor.a=gA;`).replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directDiffuse*=cs;reflectedLight.indirectDiffuse*=.72+.28*cs;')
- .replace('#include <opaque_fragment>',`if(wet>.01){vec3 V=normalize(cameraPosition-vWP);vec2 rp=(texture2D(nT,vWP.xz/3.+time*.4).rb-.5)*.05;vec3 N=normalize(vec3(rp.x,1.,rp.y));float F=.03+.97*pow(1.-clamp(dot(N,V),0.,1.),5.);float pud=smoothstep(.45,.7,texture2D(nT,vWP.xz/38.).r+.12);vec3 Rr=reflect(-V,N);outgoingLight=mix(outgoingLight,skyCol(vec3(Rr.x,abs(Rr.y),Rr.z)),F*wet*(.2+.5*pud));}
+ .replace('#include <opaque_fragment>',`if(wet>.01){vec3 V=normalize(cameraPosition-vWP);vec2 rp=(texture2D(nT,vWP.xz/3.+time*.4).rb-.5)*.05;vec3 N=normalize(vec3(rp.x,1.,rp.y));float F=.03+.97*pow(1.-clamp(dot(N,V),0.,1.),5.);float pud=smoothstep(.45,.7,wz(vWP.xz,26.)+.06);vec3 Rr=reflect(-V,N);outgoingLight=mix(outgoingLight,skyCol(vec3(Rr.x,abs(Rr.y),Rr.z)),F*wet*(.2+.5*pud));}
 {float fl_=exp(-dot(vWP.xz-apC,vWP.xz-apC)/810000.)*night;if(fl_>.01){vec2 g_=(fract(vWP.xz/72.)-.5)*72.;outgoingLight+=diffuseColor.rgb*vec3(1.,.83,.6)*fl_*.34*(.35+.9*exp(-dot(g_,g_)/520.));}}
 #include <opaque_fragment>`)};m.customProgramCacheKey=()=>'pad'+line;return m}
 // Schilder: alle Texte eines Platzes in einer Tafel

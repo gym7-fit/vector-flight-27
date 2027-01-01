@@ -13,7 +13,7 @@ const WX={...WX0,off:[0,0],evo:0,flash:0,
  step(dt){const a=(this.wdir*D2R-DATA.info.crs)+Math.PI,v=this.wspd*KT;this.off[0]-=Math.sin(a)*v*dt;this.off[1]+=Math.cos(a)*v*dt;this.evo+=dt*(.0005+.0012*this.inst);this.flash*=Math.exp(-dt*7);
   if(this.storm&&this.rain>.2&&Math.random()<dt*.16){this.flash=1;const d=1500+Math.random()*9000;audio?.thunder?.(d)}},
  // identisch zur Shaderfunktion cuMap
- cu(x,z){const u=(x+this.off[0])/15000,v=(z+this.off[1])/15000,a=ns(u+this.evo*.05,v,0),b=ns(u*2.3+.37,v*2.3-this.evo*.11,1),m=a*.62+b*.38;return sst(1.02-this.cover*.98,1.32-this.cover*.72,m+.18*this.cover)*1},
+ cu(x,z){const X=x+this.off[0],Z=z+this.off[1],u=X/15000,v=Z/15000,B=U.cvB.value,[r,g,h]=CV.at((X-B.x)*B.z+.5,(Z-B.y)*B.z+.5),c=this.cover,C=clamp(c+r*2*lerp(c*(1-c)*1.3,1,B.w),0,.99),a=ns(u+g*1.3+this.evo*.05,v+h*1.3,0),b=ns((u*.6-v*.8)*2.37-h*1.7+.37,(u*.8+v*.6)*2.37-g*1.7-this.evo*.11,1),e=ns((u*.37+v*.93)*.417+g*.6+.71,(v*.37-u*.93)*.417+h*.6+.71,0),m=(a*.36+e*.34+b*.3-.517)*1.255+.518;return sst(1.02-C*.98,1.32-C*.72,m+.18*C)},
  dens(x,y,z){const c=this.cu(x,z);if(c<=0||y<this.base)return 0;const t=this.base+(this.top-this.base)*lerp(.3,1,c),h=(y-this.base)/(t-this.base);if(h>1)return 0;return clamp(c*1.5*sst(0,.08,h)*(1-sst(.6,1,h))-.18,0,1)},
  // dieselbe Dichte wie im Wolkenshader (für Dunst am Flugzeug, Rütteln, Belichtung)
  n3(x,y,z,k){const N=64,D=DATA.noise3,f=v=>(v-Math.floor(v))*N-.5;x=f(x);y=f(y);z=f(z);const i=Math.floor(x),j=Math.floor(y),l=Math.floor(z),a=x-i,b=y-j,c=z-l,g=(p,q,r)=>D[((((r+N)%N)*N+(q+N)%N)*N+(p+N)%N)*2+k]/255,m=r=>lerp(lerp(g(i,j,r),g(i+1,j,r),a),lerp(g(i,j+1,r),g(i+1,j+1,r),a),b);return lerp(m(l),m(l+1),c)},
@@ -24,6 +24,29 @@ const WX={...WX0,off:[0,0],evo:0,flash:0,
  up(x,y,z){const c=this.cu(x,z),V=.6+this.inst*5+this.storm*9,h=y/this.top;if(h>1.1)return 0;const p=Math.sin(Math.PI*clamp(h,0,1));return (c>.02?c*V:-.28*V*this.cover)*p*sst(0,250,y)},
  apply(s){const h=s.p.y,W_=this.wat(Math.max(0,h-(DATA.info.el||0))),a=W_[0]*D2R-DATA.info.crs,v=W_[1]*KT,d=this.dens(s.p.x,h,s.p.z);s.wind.set(-Math.sin(a)*v,0,Math.cos(a)*v);
   const li=s.a.prop?.6:1,low=1-sst(1500,4000,h);s.gust=(this.gust*2.2*low*(.35+this.wspd/22)+d*(.8+this.inst*2.6+this.storm*3)+this.storm*.4)*li;s.up=this.up(s.p.x,h,s.p.z);s.dT=this.temp-15;s.cloud=d}};
+// ---- Großräumige Wolkenverteilung: Zufall ohne Kachelmuster, bei echtem Wetter aus dem aktuellen Satellitenbild ----
+const CV={c:null,t:0,busy:0,sat:null,src:'',sd:Math.random()*90,
+ at(u,v){const N=CVN,x=clamp(u*N-.5,0,N-1),y=clamp(v*N-.5,0,N-1),i=Math.min(N-2,x|0),j=Math.min(N-2,y|0),a=x-i,b=y-j,o=(j*N+i)*4,w=N*4,f=k=>lerp(lerp(cvD[o+k],cvD[o+4+k],a),lerp(cvD[o+w+k],cvD[o+w+4+k],a),b)/255-.50196;return[f(0),f(1),f(2)]},
+ // Mitte in Wolkenkoordinaten (Ort + Windversatz), damit das Feld mit dem Wind zieht
+ fill(cx,cz){const N=CVN,L=512e3,S=this.sat,sd=this.sd;for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=(cx+((i+.5)/N-.5)*L)/1e3,z=(cz+((j+.5)/N-.5)*L)/1e3,o=(j*N+i)*4,r=(a,b,k,c)=>ns((x*a-z*b)*k+sd,(x*b+z*a)*k+sd*.7,c)-.5;
+   cvD[o+1]=clamp(128+(r(.28,.96,1/600,0)*.7+r(.8,.6,1/190,1)*.3)*230,0,255);cvD[o+2]=clamp(128+(r(.9,-.43,1/530,1)*.7+r(.5,.87,1/210,0)*.3)*230,0,255);
+   cvD[o]=S?clamp(128+(S[j*N+i]-WX.cover)*127,0,255):clamp(128+(r(.6,.8,1/233,1)*.6+r(.96,-.28,1/83,0)*.4)*250,0,255)}
+  U.cvB.value.set(cx,cz,1/L,S?1:0);U.cvT.value.needsUpdate=true;this.c=[cx,cz];this.cv=WX.cover},
+ async img(u){const c=new AbortController,t=setTimeout(()=>c.abort(),15000);try{const r=await fetch(u,{signal:c.signal,credentials:'omit'});if(!r.ok||!/image/.test(r.headers.get('content-type')||''))throw Error('HTTP '+r.status);const b=await createImageBitmap(await r.blob()),k=document.createElement('canvas');k.width=k.height=CVN;const g=k.getContext('2d',{willReadFrequently:true});g.drawImage(b,0,0,CVN,CVN);const d=g.getImageData(0,0,CVN,CVN).data;k.width=1;return d}finally{clearTimeout(t)}},
+ async get(x,z){if(this.busy)return;this.busy=1;this.t=performance.now();const ox=WX.off[0],oz=WX.off[1];try{const N=CVN,L=512e3,R=6378137,M=(b,l)=>[R*l*D2R,R*Math.log(Math.tan(Math.PI/4+b*D2R/2))],[b,l]=GEO.ll(x,z),[mx,my]=M(b,l),k=Math.cos(GEO.ll(0,0)[0]*D2R),h=L*.72/k,q=`&width=${N}&height=${N}&bbox=${[mx-h,my-h,mx+h,my+h].map(v=>v.toFixed(0)).join()}`;let A=null,B=null,src='';
+   if(l>-35&&l<50){const E=y=>this.img('https://view.eumetsat.int/geoserver/wms?service=WMS&version=1.3.0&request=GetMap&styles=&format=image/png&transparent=false&crs=EPSG:3857&layers='+y+q),r=await Promise.allSettled([E('msg_fes:clm'),E('mtg_fd:ir105_hrfi')]);A=r[0].value;B=r[1].value;if(!A&&!B)throw r[0].reason;src='EUMETSAT'}
+   else{B=await this.img('https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi?service=WMS&version=1.3.0&request=GetMap&styles=&format=image/png&transparent=false&crs=EPSG:3857&layers='+(l<-105?'GOES-West':'GOES-East')+'_ABI_Band13_Clean_Infrared'+q);src='NASA GIBS'}
+   // Bildpunkt -> Bedeckung. Wolkenmaske: Wolken weiß; Infrarot: je kälter (heller oder farbig), desto mächtiger
+   const P=new Float32Array(N*N),ir=new Float32Array(N*N);if(B){for(let i=0;i<N*N;i++){const r=B[i*4],g=B[i*4+1],c=B[i*4+2],m=Math.max(r,g,c);ir[i]=m-Math.min(r,g,c)>60?1:(r+g+c)/765}const s=Float32Array.from(ir).sort(),lo=s[N*N*.08|0];for(let i=0;i<N*N;i++)ir[i]=sst(lo+.05,Math.max(lo+.3,.72),ir[i])}
+   let n=0;for(let i=0;i<N*N;i++){const w=A?Math.min(A[i*4],A[i*4+1],A[i*4+2])>195?1:0:0;n+=w;P[i]=A?w*(B?.5+.5*ir[i]:.75):ir[i]}
+   const Q=new Float32Array(N*N);for(let j=0;j<N;j++)for(let i=0;i<N;i++){let a=0,c=0;for(let v=-1;v<2;v++)for(let u=-1;u<2;u++){const I=i+u,J=j+v;if(I<0||J<0||I>=N||J>=N)continue;const w=(u?1:2)*(v?1:2);a+=P[J*N+I]*w;c+=w}Q[j*N+i]=a/c}
+   // auf das Spielfeld drehen; am Ort des Flugzeugs an die gemeldete Bedeckung angleichen (hohe dünne Schleier sind keine Quellwolken)
+   const S=new Float32Array(N*N),f=(X,Z)=>{const[e,o]=M(...GEO.ll(X,Z)),u=clamp(((e-mx)/h*.5+.5)*N-.5,0,N-1.001),v=clamp((.5-(o-my)/h*.5)*N-.5,0,N-1.001),i=u|0,j=v|0,a=u-i,c=v-j,g=j*N+i;return lerp(lerp(Q[g],Q[g+1],a),lerp(Q[g+N],Q[g+N+1],a),c)};
+   let m=0,mn=0;for(let j=0;j<N;j++)for(let i=0;i<N;i++){const X=((i+.5)/N-.5)*L,Z=((j+.5)/N-.5)*L,c=S[j*N+i]=f(x+X,z+Z);if(X*X+Z*Z<9e8){m+=c;mn++}}m/=mn;const t=LWX.tg?.cover??WX.cover,K=clamp((t+.06)/(m+.06),.3,1.5);for(let i=0;i<N*N;i++)S[i]=clamp(S[i]*K,0,.97);
+   if(!WX.live)return;this.sat=S;this.p=[x,z];this.src=src;this.fill(x+ox,z+oz);bLog('Satellitenwolken '+src+': Mittel '+(m*100).toFixed(0)+' %')}catch(e){bLog('Satellitenwolken: '+(e?.message||e));this.er=1}finally{this.busy=0}},
+ upd(s){const x=s.p.x,z=s.p.z,X=x+WX.off[0],Z=z+WX.off[1],now=performance.now();if(!Number.isFinite(x))return;if(!WX.live&&this.sat){this.sat=null;this.src='';this.c=null}
+  if(!this.c||!this.sat&&Math.hypot(X-this.c[0],Z-this.c[1])>9e4)this.fill(X,Z);
+  if(WX.live&&LWX.ok&&!this.busy&&(!this.t||now-this.t>6e5||this.p&&Math.hypot(x-this.p[0],z-this.p[1])>9e4&&now-this.t>2e4))this.get(x,z)}};
 // ---- Echtes Wetter am Ort des Flugzeugs: Open-Meteo (CC BY 4.0) ----
 const LWX={t:0,ll:null,tg:null,msg:'',busy:0,next:0,ev:0};
 const wxOn=()=>{try{return JSON.parse(localStorage.getItem('fs-live')??'1')}catch{return 1}};
