@@ -65,7 +65,7 @@ let FLG=.9;function apprStep(dt){const A=sim.mcp,s=sim;if(A?.asb&&(!s.ap||!A.vna
  else if(!A.gs)A.gv=null}
 // ---- Stellplatz und Pushback ----
 const STX={};// zusätzliche Plätze aus OpenStreetMap
-const standsOf=k=>{globalThis.stFix?.(k);return(NAV?.st[k]||[]).concat(STX[k]||[])};
+const standsOf=(k,all)=>{globalThis.stFix?.(k);const l=(NAV?.st[k]||[]).concat(STX[k]||[]);return all?l:l.filter(s=>!s.bad)};
 async function osmStands(k){if(STX[k]||!DE&&k!='KSFO')return;STX[k]=[];const key='osmst_'+k;let j=null;try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Date.now()-c.t<30*864e5)j=c.d}catch{}
  if(!j){const a=apRec(k),b=(a[5][0][2]+a[5][0][4])/2,l=(a[5][0][3]+a[5][0][5])/2,q=`[out:json][timeout:25];nwr["aeroway"~"^(parking_position|gate)$"](around:4500,${b.toFixed(4)},${l.toFixed(4)});out tags geom;`;
   try{const r=await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q));if(!r.ok)throw Error(r.status);const e=(await r.json()).elements,G=e.filter(o=>o.tags.aeroway=='gate'&&o.lat!=null),m=(p,q)=>GEO.dist(p,q);j=[];

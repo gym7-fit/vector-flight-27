@@ -44,7 +44,7 @@ const CV={c:null,t:0,busy:0,sat:null,src:'',sd:Math.random()*90,
    const S=new Float32Array(N*N),f=(X,Z)=>{const[e,o]=M(...GEO.ll(X,Z)),u=clamp(((e-mx)/h*.5+.5)*N-.5,0,N-1.001),v=clamp((.5-(o-my)/h*.5)*N-.5,0,N-1.001),i=u|0,j=v|0,a=u-i,c=v-j,g=j*N+i;return lerp(lerp(Q[g],Q[g+1],a),lerp(Q[g+N],Q[g+N+1],a),c)};
    let m=0,mn=0;for(let j=0;j<N;j++)for(let i=0;i<N;i++){const X=((i+.5)/N-.5)*L,Z=((j+.5)/N-.5)*L,c=S[j*N+i]=f(x+X,z+Z);if(X*X+Z*Z<9e8){m+=c;mn++}}m/=mn;const t=LWX.tg?.cover??WX.cover,K=clamp((t+.06)/(m+.06),.3,1.5);for(let i=0;i<N*N;i++)S[i]=clamp(S[i]*K,0,.97);
    if(!WX.live)return;this.sat=S;this.p=[x,z];this.src=src;this.fill(x+ox,z+oz);bLog('Satellitenwolken '+src+': Mittel '+(m*100).toFixed(0)+' %')}catch(e){bLog('Satellitenwolken: '+(e?.message||e));this.er=1}finally{this.busy=0}},
- upd(s){const x=s.p.x,z=s.p.z,X=x+WX.off[0],Z=z+WX.off[1],now=performance.now();if(!Number.isFinite(x))return;if(!WX.live&&this.sat){this.sat=null;this.src='';this.c=null}
+ upd(s){{const w=s.wind,l=Math.hypot(w.x,w.z)||1,G=U.gst.value,k=sst(3.5,13,l+WX.gust*7);if(G.z<.02||Math.hypot(G.x-w.x/l,G.y-w.z/l)>.35){G.x=w.x/l;G.y=w.z/l}G.z=k*(.55+.45*Math.sin(performance.now()/5300)*Math.sin(performance.now()/2170+1));G.w=(G.w+Math.max(l,2)*1.25/60)%107520}const x=s.p.x,z=s.p.z,X=x+WX.off[0],Z=z+WX.off[1],now=performance.now();if(!Number.isFinite(x))return;if(!WX.live&&this.sat){this.sat=null;this.src='';this.c=null}
   if(!this.c||!this.sat&&Math.hypot(X-this.c[0],Z-this.c[1])>9e4)this.fill(X,Z);
   if(WX.live&&LWX.ok&&!this.busy&&(!this.t||now-this.t>6e5||this.p&&Math.hypot(x-this.p[0],z-this.p[1])>9e4&&now-this.t>2e4))this.get(x,z)}};
 // ---- Echtes Wetter am Ort des Flugzeugs: Open-Meteo (CC BY 4.0) ----
