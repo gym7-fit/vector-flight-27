@@ -15,6 +15,9 @@ for f in sorted(glob.glob(R+'air/*.bin')):
     put(n,h,b[4+hl:],[(x,R+'air/'+x) for x in t],'tex')
 put('welt',{'info':json.load(open(R+'sfo/info.json'))},b'',[(os.path.basename(x),x) for x in sorted(glob.glob(R+'sfo/*')) if not x.endswith(('info.json','d_asph.webp'))],'tex')
 put('nav',{},b'',[(os.path.basename(x),x) for x in sorted(glob.glob(R+'navp/*'))],'tex')
+# echte Flughafengebäude je Platz
+for f in sorted(glob.glob(R+'airp/*.raw')+glob.glob(R+'gnd/*.raw')):
+    n=os.path.basename(f)[:-4];r=open(f,'rb').read();z=base64.b64encode(zlib.compress(r,9));q=hashlib.md5(z).hexdigest()[:8];open(D+n+'-'+q+'.txt','wb').write(z);size[n]=[len(z),len(r),q]
 g={}
 for f in sorted(glob.glob(R+'snd/*.mp3')):
     n=os.path.basename(f)[:-4];p=n.split('_')[0]

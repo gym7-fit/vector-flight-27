@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Vector Flight"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Vector Flight 27</title>
-<meta name="claude:search" content="Vector Flight 27: ein 3D-Flugsimulator im Browser für Handy und Computer. Man fliegt Airbus A320, Boeing 737-800, 737 MAX 8, 747-400, Airbus A380 oder Cessna 172 über der Bucht von San Francisco, mit echten Geländedaten, 3D-Cockpits, räumlichen Wolken und einstellbarem Wetter. Querformat, Steuerung per Touch oder durch Kippen des Handys, 3D-Kabine mit Fensterplätzen und freier Kamera, Autopilot, Pause, wählbare Lackierungen und Triebwerksaufnahmen je Typ. Flight simulator, flight sim, airplane game.">
+<meta name="claude:search" content="Vector Flight 27: a 3D flight simulator in the browser for phone, tablet and desktop. Airbus and Boeing airliners and a Cessna 172, 3D flight decks and cabins, volumetric clouds, live weather, ILS autoland, flight planner, Germany and San Francisco scenery. Flight simulator, flight sim, airplane game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0c1215">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&family=B612+Mono:wght@400;700&display=swap">
@@ -10,7 +10,7 @@
 /* Schrift B612 (für Cockpitanzeigen entworfen), Flächen in blaugrauer Cockpitlackierung */
 :root{color-scheme:dark;--pan:#56707e;--pan2:#435a67;--dk:#111a20;--ink:#f4f8fa;--cy:#5fe3f0;--gr:#4be36b;--am:#ffb52e;--rd:#ff4b3e;--ye:#ffd23c}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+html,body{height:100%;min-height:100lvh;background:#26343c;margin:0;overflow:hidden;overscroll-behavior:none}
 body{background:#0c1215;color:var(--ink);font:16px/1.4 B612,Verdana,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible,input:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
@@ -24,8 +24,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--cy);outline-off
 #boot{position:absolute;inset:0;display:grid;place-content:center;gap:14px;background:#22313a;text-align:center;padding:20px;z-index:3}
 #boot h1{margin:0;font-size:34px;line-height:1.05}#boot p{margin:0;min-height:1.4em}#boot div{height:6px;width:min(320px,70vw);margin:auto;border-radius:3px;background:#0f181d;overflow:hidden}#boot button{min-height:48px;border-radius:6px;background:var(--ye);color:#161a1c;font-weight:700;padding:0 20px;justify-self:center}#boot pre{margin:0 auto;max-width:86%;max-height:110px;overflow:auto;text-align:left;font-size:13px;white-space:pre-wrap;color:#b9c8d0;user-select:text;-webkit-user-select:text}#boot pre:empty{display:none}#boot i{display:block;height:100%;background:var(--ye);transform-origin:0 0;transform:scaleX(0)}
 </style></head><body><div id="sa" aria-hidden="true" style="position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"></div><script>try{screen.orientation.lock("landscape").catch(()=>{})}catch(e){}</script><div id="app">
-<canvas id="gl" aria-label="3D-Ansicht"></canvas>
-<div id="fpl" hidden></div><section id="boot"><h1>Vector Flight 27</h1><p>Flight Simulator · Fassung 17</p><div><i id="bp"></i></div><p id="bt" aria-live="polite">Wird geladen …</p><button id="bx" hidden>Noch einmal versuchen</button><pre id="bl"></pre></section>
+<canvas id="gl" aria-label="3D view"></canvas>
+<div id="fpl" hidden></div><section id="boot"><h1>Vector Flight 27</h1><p>Flight Simulator · Version 18</p><div><i id="bp"></i></div><p id="bt" aria-live="polite">Loading …</p><button id="bx" hidden>Try again</button><pre id="bl"></pre></section>
 
 <style>
 #menu{position:absolute;z-index:1;top:0;right:0;bottom:0;width:min(54%,470px);display:flex;flex-direction:column;padding:14px 16px;background:#56707ef7;border-left:2px solid #7d97a4;overflow-y:auto;touch-action:pan-x pan-y;scrollbar-width:thin}
@@ -38,7 +38,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--cy);outline-off
 #lvw h2{font-size:14px;margin:0 0 5px;font-weight:400;color:#dbe6ec}#lv button{display:flex;align-items:center;gap:8px;font-size:14px}#lv i{width:34px;height:18px;border-radius:3px;flex:none}#lv i.p{display:grid;place-items:center;font-style:normal;background:#0003;border:1px dashed #dbe6ec}#lvh{font-size:13px;margin:-4px 0 10px;color:#dbe6ec}
 #go{width:100%;min-height:52px;flex:none;margin-top:auto;position:sticky;bottom:0;border-radius:6px;background:var(--ye);color:#161a1c;font-weight:700;font-size:19px;box-shadow:0 -8px 14px -4px #56707e}
 #go:disabled{background:#8fa3ad;color:#26343c}
-#wxp{grid-template-columns:repeat(4,minmax(0,1fr))}#wxs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;margin-bottom:8px}
+#wxl{display:flex;gap:10px;align-items:center;margin-bottom:8px}#wxb{flex:none;min-height:44px;padding:6px 14px;border-radius:6px;background:var(--pan2);font-weight:700;font-size:14px}#wxm{margin:0;font:12px/1.35 'B612 Mono',monospace;color:#dbe6ec;user-select:text;-webkit-user-select:text}#wxp{grid-template-columns:repeat(4,minmax(0,1fr))}#wxs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;margin-bottom:8px}
 #wx label{display:grid;grid-template-columns:1fr auto;font-size:13px;line-height:1.3;color:#dbe6ec}#wx output{color:#fff;font-family:'B612 Mono',monospace}
 #wx input{grid-column:1/-1;width:100%;height:34px;margin:0;appearance:none;-webkit-appearance:none;background:none;touch-action:pan-y}
 #wx input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#22313a}#wx input::-moz-range-track{height:6px;border-radius:3px;background:#22313a}
@@ -48,18 +48,18 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--cy);outline-off
 </style>
 <section id="menu" hidden>
 <h1 id="nm">Vector Flight 27</h1><p id="sp"></p>
-<div id="tabs"><button data-t="flug">Flugzeug</button><button data-t="wetter">Wetter</button><button data-t="steuer">Steuerung</button><button data-t="info">Quellen</button></div>
-<div id="t-flug"><div class="pick" id="pk"></div><label class="apl">Flughafen<select id="ak"></select></label><button id="fpo" class="fpo">Karte und Flugplan<small id="fps"></small></button><p id="am" hidden></p><div class="seg two" id="s-start"></div><label class="apl" id="gkw" hidden>Stellplatz<select id="gk"></select></label>
-<div id="lvw"><h2>Lackierung</h2><div class="pick" id="lv"></div><p id="lvh">Eigene Dateien: Textur im UV-Layout des FlightGear-Modells. Sie bleibt auf deinem Gerät.</p><input type="file" id="lf" accept="image/png,image/jpeg,image/webp" hidden></div>
+<div id="tabs"><button data-t="flug">AIRCRAFT</button><button data-t="wetter">WEATHER</button><button data-t="steuer">SETTINGS</button><button data-t="info">CREDITS</button></div>
+<div id="t-flug"><div class="pick" id="pk"></div><label class="apl">Airport<select id="ak"></select></label><button id="fpo" class="fpo">MAP &amp; FLIGHT PLAN<small id="fps"></small></button><p id="am" hidden></p><div class="seg two" id="s-start"></div><label class="apl" id="gkw" hidden>Stand<select id="gk"></select></label>
+<div id="lvw"><h2>Livery</h2><div class="pick" id="lv"></div><p id="lvh">Custom files: texture in the UV layout of the FlightGear model. It stays on your device.</p><input type="file" id="lf" accept="image/png,image/jpeg,image/webp" hidden></div>
 </div>
 <div id="t-wetter" hidden><div id="wx"></div></div>
-<div id="t-steuer" hidden><div id="cfg"><h2>Steuern mit</h2><div class="seg two" id="c-ctl"><button data-v="touch">Touch-Knüppel</button><button data-v="tilt">Handy kippen</button></div><p id="c-msg" aria-live="polite"></p>
-<label>Empfindlichkeit<output id="c-so"></output><input type="range" id="c-sens" min="0.4" max="2" step="0.05"></label>
-<h2>Höhenruder</h2><div class="seg two" id="c-inv"><button data-v="0">Ziehen hebt die Nase</button><button data-v="1">Umgekehrt</button></div>
-<div id="c-fsw" hidden><h2>Bildschirm</h2><div class="seg two"><button id="c-fs">Vollbild an oder aus</button></div></div><h2>Kondensstreifen</h2><div class="seg two" id="c-ct"><button data-v="0">Nur in kalter Höhe</button><button data-v="1">Immer</button></div><h2>Grafik</h2><div class="seg" id="c-gq"><button data-v="auto">Automatisch</button><button data-v="scharf">Schärfer</button><button data-v="fluss">Flüssiger</button></div></div></div>
-<div id="t-info" hidden><p id="ks" hidden></p><p id="ver">Vector Flight 27, Fassung 17 vom 1.1.2027</p><p>Flugzeuge, Cockpits, Klänge, Gelände und Gebäude stammen aus freien Projekten für den FlightGear-Simulator. Sie wurden für diese Seite umgewandelt, neu lackiert und gekürzt und stehen weiter unter der GNU General Public License, Version 2, ohne jede Garantie. Alle Lackierungen hier sind erfunden.</p>
-<ul><li>A320, Cockpit und CFM56-5B-Klang (umgestimmt auch für die MAX 8): Josh Davidson, Jonathan Redpath, merspieler, Matthew Maring, Thorsten Herrmann, Semir Gebran. <a href="https://github.com/legoboyvdlp/A320-family">Quelle</a></li><li>737-800: Innis Cunningham, David Culp, Syd Adams, Michael Soitanen, YV3399-Team und andere. <a href="https://github.com/FGMEMBERS/737-800YV">Quelle</a>, <a href="https://github.com/FGMEMBERS/737-800">Klang</a></li><li>737 MAX 8 (Außenmodell und Cockpit, daraus auch das Cockpit der 737-800 abgeleitet): Israel Emmanuel (naviat), SP-NTX, Captain Jake, Semir Gebran, Marsdolphin und andere, nach einem Modell von omri_ha_muglob. Rumpf für diesen Simulator auf 39,5 m gekürzt, Fenster und Texturen neu gezeichnet. <a href="https://github.com/REXO-77/737-MAX">Quelle</a></li><li>747-400: Gijs de Rooy mit Alexander Barrett, Jonathan Redpath und anderen. <a href="https://github.com/FGMEMBERS/747-400">Quelle</a></li><li>A380: Ampere K. Hardraade, Innis Cunningham, Fahim Dalvi, S. Hamilton, Narendran Muraleedharan und andere. <a href="https://github.com/FGMEMBERS/A380-omega">Quelle</a></li><li>Cessna 172P: c172p-team. <a href="https://github.com/c172p-team/c172p">Quelle</a></li><li>Großraumkabine und Trent-Klang: IDG-A33X-Team. <a href="https://github.com/legoboyvdlp/IDG-A33X">Quelle</a></li><li>Deutschland: Luftbilder der Landesvermessungen (je nach Land CC BY 4.0, dl-de/by-2-0 oder dl-de/zero-2-0: LGL-BW, Bayerische Vermessungsverwaltung, LGB Brandenburg und Geoportal Berlin, GeoInformation Bremen, LGV Hamburg, HVBG Hessen, LAiV-MV, LGLN, Geobasis NRW, LVermGeo Rheinland-Pfalz, LVGL Saarland, GeoSN, LVermGeo Sachsen-Anhalt, LVermGeo SH, GDI-Th). Dazwischen <a href="https://s2maps.eu">Sentinel-2 cloudless – s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data)</a>.</li><li>Flugplanung: Wegpunkte, Funkfeuer und Luftstraßen von Robin A. Peel (X-Plane/FlightGear, GPL, Stand 2013). SIDs, STARs und Anflüge aus der freien Sammlung von Pedro Sousa, Wade Chafe und Ian Mitchell (<a href="https://github.com/l0k1/fg-navaiddata">fg-navaiddata</a>), Frankfurt von <a href="https://github.com/D-Sven/Frankfurt">D-Sven</a> (GPL). Stellplätze: FlightGear TerraSync, mherweg und D-Sven (GPL), ergänzt aus OpenStreetMap. Nicht für die echte Navigation.</li><li>Gebäude, Wald und Vorfelder in Deutschland: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-Mitwirkende</a> (ODbL), über <a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/">OpenMapTiles</a>. Höhen: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles (Mapzen/Joerd)</a>, für Europa unter anderem Copernicus EU-DEM. Bahndaten: <a href="https://ourairports.com/data/">OurAirports</a>.</li><li>Gelände, Gebäude, Bäume und Bodentexturen: FlightGear-Basisdaten und TerraSync. <a href="https://github.com/fgx-bot/fgx-fgdata">Quelle</a></li></ul><claude-share></claude-share><p><a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html">Lizenztext</a>. Er liegt dieser Seite auch als LICENSE.txt bei, die Umwandlungsskripte im Ordner src.</p></div>
-<button id="go" disabled>Lädt …</button>
+<div id="t-steuer" hidden><div id="cfg"><h2>Flight controls</h2><div class="seg two" id="c-ctl"><button data-v="touch">Virtual sidestick</button><button data-v="tilt">Device tilt</button></div><p id="c-msg" aria-live="polite"></p>
+<label>Control sensitivity<output id="c-so"></output><input type="range" id="c-sens" min="0.4" max="2" step="0.05"></label>
+<div id="c-tw" hidden><h2>Tilt pitch axis</h2><div class="seg two" id="c-tp"><button data-v="1">Normal</button><button data-v="-1">Inverted</button></div><h2>Tilt roll axis</h2><div class="seg two" id="c-tr"><button data-v="1">Normal</button><button data-v="-1">Inverted</button></div><div class="seg two"><button id="c-ts">Tilt setup assistant</button></div></div><h2>Sidestick pitch axis</h2><div class="seg two" id="c-inv"><button data-v="0">Pull = nose up</button><button data-v="1">Inverted</button></div><h2>Camera drag</h2><div class="seg two" id="c-cam"><button data-v="1">Follow finger</button><button data-v="-1">Inverted</button></div>
+<div id="c-fsw" hidden><h2>Display</h2><div class="seg two"><button id="c-fs">Toggle full screen</button></div></div><h2>Contrails</h2><div class="seg two" id="c-ct"><button data-v="0">Realistic</button><button data-v="1">Always</button></div><h2>Graphics</h2><div class="seg" id="c-gq"><button data-v="auto">Auto</button><button data-v="scharf">Quality</button><button data-v="fluss">Performance</button></div></div></div>
+<div id="t-info" hidden><p id="ks" hidden></p><p id="ver">Vector Flight 27, Version 18 · 2027-01-01</p><p>Aircraft, flight decks, sounds, terrain and buildings originate from free projects for the FlightGear simulator. They were converted, repainted and reduced for this app and remain under the GNU General Public License, version 2, without any warranty. All liveries are fictional.</p>
+<ul><li>A320, flight deck and CFM56-5B sound (retuned for the MAX 8 as well): Josh Davidson, Jonathan Redpath, merspieler, Matthew Maring, Thorsten Herrmann, Semir Gebran. <a href="https://github.com/legoboyvdlp/A320-family">Source</a></li><li>737-800: Innis Cunningham, David Culp, Syd Adams, Michael Soitanen, YV3399-Team and others. <a href="https://github.com/FGMEMBERS/737-800YV">Source</a>, <a href="https://github.com/FGMEMBERS/737-800">Sound</a></li><li>737 MAX 8 (exterior and flight deck, the 737-800 flight deck is derived from it): Israel Emmanuel (naviat), SP-NTX, Captain Jake, Semir Gebran, Marsdolphin and others, after a model by omri_ha_muglob. Fuselage shortened to 39.5 m, windows and textures redrawn for this simulator. <a href="https://github.com/REXO-77/737-MAX">Source</a></li><li>747-400: Gijs de Rooy with Alexander Barrett, Jonathan Redpath and othersn. <a href="https://github.com/FGMEMBERS/747-400">Source</a></li><li>A380: Ampere K. Hardraade, Innis Cunningham, Fahim Dalvi, S. Hamilton, Narendran Muraleedharan and others. <a href="https://github.com/FGMEMBERS/A380-omega">Source</a></li><li>Cessna 172P: c172p-team. <a href="https://github.com/c172p-team/c172p">Source</a></li><li>Wide-body cabin and Trent sound: IDG-A33X-Team. <a href="https://github.com/legoboyvdlp/IDG-A33X">Source</a></li><li>Germany: aerial imagery of the state survey offices (depending on the state CC BY 4.0, dl-de/by-2-0 oder dl-de/zero-2-0: LGL-BW, Bayerische Vermessungsverwaltung, LGB Brandenburg and Geoportal Berlin, GeoInformation Bremen, LGV Hamburg, HVBG Hessen, LAiV-MV, LGLN, Geobasis NRW, LVermGeo Rheinland-Pfalz, LVGL Saarland, GeoSN, LVermGeo Sachsen-Anhalt, LVermGeo SH, GDI-Th). In between <a href="https://s2maps.eu">Sentinel-2 cloudless – s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data)</a>.</li><li>Flight planning: waypoints, navaids and airways by Robin A. Peel (X-Plane/FlightGear, GPL, 2013 data). SIDs, STARs and approaches from the free collection of Pedro Sousa, Wade Chafe and Ian Mitchell (<a href="https://github.com/l0k1/fg-navaiddata">fg-navaiddata</a>), Frankfurt by <a href="https://github.com/D-Sven/Frankfurt">D-Sven</a> (GPL). Stands: FlightGear TerraSync, mherweg and D-Sven (GPL), supplemented from OpenStreetMap. Not for real world navigation.</li><li>Buildings, forests and aprons in Germany: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), via <a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/">OpenMapTiles</a>. Elevation: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles (Mapzen/Joerd)</a>, for Europe including Copernicus EU-DEM. Runway data: <a href="https://ourairports.com/data/">OurAirports</a>.</li><li>Terrain, buildings, trees and ground textures: FlightGear base data and TerraSync. <a href="https://github.com/fgx-bot/fgx-fgdata">Source</a></li><li>Airport terminals, towers and hangars in Germany: <a href="https://github.com/D-ECHO/CentralEuropeCustomScenery">Central Europe Custom Scenery</a> by D-ECHO and contributors, Frankfurt by D-Sven, shared objects from <a href="https://github.com/FGMEMBERS-TERRAGIT/terraGIT">TerraSync</a> (GPL).</li><li>Taxiways, markings, signs and taxiway lighting: X-Plane / FlightGear apt.dat by Robin A. Peel and contributors (GPL).</li><li>Live weather: <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a> (CC BY 4.0).</li></ul><claude-share></claude-share><p><a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html">License text</a>. It is also included as LICENSE.txt, the conversion scripts are in the src folder.</p></div>
+<button id="go" disabled>Loading …</button>
 </section>
 
 <style>
@@ -98,19 +98,19 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--cy);outline-off
 #cp{position:relative;width:104px;height:104px;border-radius:50%;background:#1d3a4a80;border:2px solid #5fe3f090;touch-action:none}#cp span{position:absolute;inset:auto 0 8px;text-align:center;font-size:13px}#fk{position:absolute;left:50%;top:44%;width:38px;height:38px;margin:-19px;border-radius:50%;background:#5fe3f0d0}
 #fv button{display:block;width:56px;height:48px;border-radius:8px;background:#1d3a4a99;border:2px solid #5fe3f090;font-size:14px;margin-top:6px;touch-action:none}#fv button:active{background:#3c525e}
 .pit #stk,.pit #thr,.pit #rb{background:#111a2050;border-color:#ffffff40}.pit #btn button{background:#1d2a32a6}.pit #kn,.pit #tk{opacity:.8}
-.clean #row,.clean #top,.clean #ap,.clean #cb,.clean #pb,.clean #msg{display:none!important}
+.clean #mb,.clean #ilsh,.clean #rti,.clean #pbk,.clean #row,.clean #top,.clean #ap,.clean #cb,.clean #pb,.clean #msg{display:none!important}
 #cfg h2,#dlg #cfg h2{font-size:15px;line-height:1.3;margin:12px 0 6px}#cfg h2:first-child,#dlg #cfg h2:first-child{margin-top:0}.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}#c-msg{margin:0 0 6px;font-size:14px;min-height:0}#c-msg:empty{display:none}
 #cfg label{display:grid;grid-template-columns:1fr auto;font-size:15px}#cfg input{grid-column:1/-1;width:100%;height:36px;margin:0;accent-color:var(--ye)}
 #dlg{position:absolute;inset:0 calc(-1*var(--sr,0px)) calc(-1*var(--sb,0px)) calc(-1*var(--sl,0px));display:grid;place-items:center;background:#0a1318a8;pointer-events:auto;padding:12px;z-index:2}
 #dlg>div{background:var(--pan);border-radius:10px;padding:18px;max-width:560px;width:100%;max-height:100%;overflow:auto;touch-action:pan-y}
 #dlg h2{margin:0 0 10px;font-size:26px;line-height:1.1}#dlg p{margin:0 0 14px;white-space:pre-line}
 #d-b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#d-b button{min-height:48px;border-radius:6px;background:var(--pan2)}#d-b .m{background:var(--ye);color:#161a1c;font-weight:700;grid-column:1/-1}
-#ap{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(700px,calc(100% - 20px));max-width:none!important;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,.72fr) minmax(0,1.05fr)!important;gap:5px!important}#ap div{grid-template-columns:36px 1fr 36px!important;background:#0b1318c9!important;touch-action:none}#ap div.k{grid-template-columns:.8fr 1.2fr!important;font-size:12px}#ap .k button{font-size:12px;line-height:1.15;height:44px}#ap .k b{color:var(--ink);font-size:14px}#ap #ap-on{background:#26343c;border-radius:6px}#ap #ap-on.on,#ap #ap-nv.on,#ap #ap-vn.on{background:#1f7a38;border-radius:6px}#ap span{padding:4px 0}
+#ap{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(700px,calc(100% - 20px));max-width:none!important;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.5fr) minmax(0,1.05fr)!important;gap:5px!important}#ap div{grid-template-columns:30px 1fr 30px!important;background:#0b1318c9!important;touch-action:none}#ap div.k{grid-template-columns:.8fr 1.2fr!important;font-size:12px}#ap div.k:nth-of-type(5){grid-template-columns:repeat(3,1fr)!important}#ap .k button{padding:0 2px;font-size:11px;line-height:1.15;height:44px}#ap .k b{color:var(--ink);font-size:12px}#ap #ap-on{background:#26343c;border-radius:6px}#ap #ap-on.on,#ap #ap-nv.on,#ap #ap-vn.on{background:#1f7a38;border-radius:6px}#ap span{padding:4px 0}
 #rti{position:absolute;left:calc(8px + var(--sl,0px));top:56px;font:700 12px/1.35 'B612 Mono',monospace;color:#f08cff;background:#0b1318a6;border-radius:5px;padding:3px 8px;pointer-events:none;white-space:pre}#ap:not([hidden])~#rti{top:100px}
 #pbk{position:absolute;left:50%;transform:translateX(-50%);bottom:66px;min-height:44px;padding:0 18px;border-radius:6px;background:#ffd23c;color:#161a1c;font-weight:700}
 .fpo{width:100%;min-height:46px;border-radius:6px;background:#2d6b86;font-weight:700;margin:0 0 8px;padding:4px 10px}.fpo small{display:block;font-weight:400;font-size:12px;opacity:.9}
 #fpl{position:absolute;inset:0;z-index:4;display:grid;grid-template-columns:minmax(0,1fr) min(44%,330px);background:#10181d;font-size:14px}#fpm{position:relative;overflow:hidden;touch-action:none}#fpm canvas{position:absolute;inset:0;width:100%;height:100%}
-#fpb{position:absolute;left:calc(8px + var(--sl,0px));top:8px;display:flex;gap:6px}#fpb button,#fpc button{min-width:44px;min-height:44px;border-radius:6px;background:#26343ce6;font-size:20px;padding:0 12px}#fpb .t{font-size:13px}
+#fpl.live{inset:54px calc(8px + var(--sr,0px)) calc(134px + var(--sb,0px)*.6) auto;width:min(42%,460px);min-height:150px;grid-template-columns:minmax(0,1fr);border:1px solid #7d97a4;border-radius:10px;overflow:hidden;background:#10181d}#fpl.live #fpb{left:6px;top:6px;gap:4px}#fpl.live #fpb button{min-width:38px;min-height:38px;padding:0 8px;font-size:17px}#fpl.live #fpb .t{font-size:11px}#fpl.live #fpa,#fpl.live #fpf{display:none}#fpl.live #fpc{bottom:6px;left:6px;right:6px;padding:5px 8px}#fpl.live #fpr,#fpl.live #fpg{display:none}#fpb{position:absolute;left:calc(8px + var(--sl,0px));top:8px;display:flex;gap:6px}#fpb button,#fpc button{min-width:44px;min-height:44px;border-radius:6px;background:#26343ce6;font-size:20px;padding:0 12px}#fpb .t{font-size:13px}
 #fpc{position:absolute;left:calc(8px + var(--sl,0px));right:8px;bottom:calc(8px + var(--sb,0px));background:#0b1318ee;border-radius:8px;padding:8px 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}#fpc p{margin:0;flex:1 1 130px}#fpc b{font-size:16px}#fpc button{font-size:14px;background:#ffd23c;color:#161a1c;font-weight:700}#fpc button.x{background:#26343c;color:#fff}
 #fpr{overflow-y:auto;touch-action:pan-x pan-y;background:#56707e;padding:10px calc(12px + var(--sr,0px)) 76px 12px;border-left:2px solid #7d97a4;position:relative;scrollbar-width:thin}#fpr h2{margin:10px 0 4px;font-size:14px}#fpr label{display:grid;grid-template-columns:82px minmax(0,1fr);align-items:center;gap:8px;margin:5px 0}#fpr select,#fpr input{min-height:42px;border-radius:6px;border:1px solid #7d97a4;background:#435a67;color:#fff;font:inherit;font-size:16px;padding:0 8px;width:100%;user-select:text;-webkit-user-select:text}#fpr p{margin:4px 0;font-size:13px}
 #fpw{display:flex;flex-wrap:wrap;gap:5px}#fpw span{background:#26343c;border-radius:5px;padding:0 0 0 9px;display:flex;align-items:center;font:700 13px 'B612 Mono',monospace}#fpw i{font-style:normal;opacity:.75;padding:0 9px 0 0;min-height:36px;display:flex;align-items:center}#fpw button{background:none;min-width:36px;min-height:36px;font-size:17px}#fpw .s{background:#3c525f;opacity:.9}
@@ -123,28 +123,30 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--cy);outline-off
 #fly .hit,#btn,#cb,#pb,#top,#thr,#stk,#rb,#yk{transition:opacity .45s}
 #top{display:flex;justify-content:center;gap:0;inset:8px auto auto 50%;transform:translateX(-50%);max-width:none;border-radius:8px;background:#0b131899}#top div{background:none;display:flex;align-items:baseline;gap:5px;padding:4px 10px;font-size:12px;white-space:nowrap}#top b{font-size:16px;order:-1;min-width:3.1ch;text-align:right}
 #cb{height:40px;min-width:0;padding:2px 10px;background:#0b131899;font-size:0}#cb b{font-size:14px;line-height:36px}#pb{width:44px;height:40px;background:#0b131899}
+#mb{position:absolute;right:58px;top:8px;width:52px;height:40px;border-radius:6px;background:#0b131899;font-size:13px;font-weight:700;padding:0}#ap .arm{background:#7a5a12!important;border-radius:6px}
+#ilsh{position:absolute;right:130px;top:58px;width:92px;height:92px;border:1px solid #ffffff55;border-radius:8px;background:#0b131855;pointer-events:none}#ilsh::before,#ilsh::after{content:'';position:absolute;background:#ffffff40}#ilsh::before{left:50%;top:6px;bottom:6px;width:1px}#ilsh::after{top:50%;left:6px;right:6px;height:1px}#ilsh i{position:absolute;width:9px;height:9px;margin:-4.5px;transform:rotate(45deg);background:#f06bff;z-index:1}#il-l{bottom:-1px;left:50%}#il-g{right:-1px;top:50%}#ilsh span{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 7px);font:700 11px 'B612 Mono',monospace;color:#f4b4ff;white-space:nowrap;text-shadow:0 0 3px #000}
 #ap{top:46px}#msg{top:46px}#ap:not([hidden])~#msg{top:96px}#cams{top:54px}#msg span{background:#0b1318a6;font-size:14px}
 #thr{left:6px;bottom:8px;width:62px;height:min(56%,232px);background:#0b131859;border:1.5px solid #ffffff38}#tk{left:2px;width:55px;height:38px;padding-top:11px;opacity:.92;font-size:13px}#thr span{font-size:12px}
 #stk{width:112px;height:112px;right:10px;bottom:10px;background:#0b131840;border:1.5px solid #ffffff38}#kn{width:46px;height:46px;margin:-23px;opacity:.9}
 #mid{left:80px;right:134px;bottom:8px}#btn{gap:5px}#btn button{min-height:42px;max-width:84px;padding:2px 3px;background:#0b131899;font-size:12px}#btn b{font-size:13px}#fv{left:82px;bottom:60px}
 .tilt #mid{right:134px}#rb{width:120px;height:72px;right:8px;bottom:8px}
-.idle #btn,.idle #cb,.idle #pb,.idle #ap{opacity:0;pointer-events:none}.idle #btn button,.idle #ap button,.idle #cb,.idle #pb{pointer-events:none!important}.idle #thr,.idle #stk,.idle #rb{opacity:.3}.idle.pit #top{opacity:0}.idle #yk{opacity:.35}
+.idle #btn,.idle #cb,.idle #pb,.idle #mb,.idle #ap{opacity:0;pointer-events:none}.idle #btn button,.idle #ap button,.idle #cb,.idle #pb{pointer-events:none!important}.idle #thr,.idle #stk,.idle #rb{opacity:.3}.idle.pit #top{opacity:0}.idle #yk{opacity:.35}
 </style>
 <section id="fly" hidden>
 <div id="win" hidden aria-hidden="true"><i></i></div>
-<div id="top"><div>Fahrt kt<b id="h-s">0</b></div><div>Höhe ft<b id="h-a">0</b></div><div>ft/min<b id="h-v">0</b></div><div>Kurs<b id="h-h">284°</b></div></div>
+<div id="top"><div>IAS<b id="h-s">0</b></div><div>ALT ft<b id="h-a">0</b></div><div>V/S fpm<b id="h-v">0</b></div><div>HDG<b id="h-h">284°</b></div></div>
 <button id="pb" aria-label="Pause"><i></i><i></i></button>
-<div id="ap" hidden></div><div id="lit" hidden></div><div id="kl" hidden></div><div id="rti" hidden></div><button id="pbk" hidden>Pushback</button><div id="kq"></div>
+<button id="mb" class="hit" aria-label="Map">MAP</button><div id="ilsh" hidden aria-hidden="true"><i id="il-l"></i><i id="il-g"></i><span id="il-t"></span></div><div id="ap" hidden></div><div id="lit" hidden></div><div id="kl" hidden></div><div id="rti" hidden></div><button id="pbk" hidden>Pushback</button><div id="kq"></div>
 <div id="msg"><div><span id="warn"></span></div><span id="tip"></span></div>
 <div id="load" hidden></div>
-<button id="cb" class="hit">Ansicht<b></b></button>
-<div id="row"><div id="thr" class="hit" role="slider" aria-label="Schub" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span>Ruder</span><div id="tk"></div></div>
+<button id="cb" class="hit">View<b></b></button>
+<div id="row"><div id="thr" class="hit" role="slider" aria-label="Thrust" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span>RUD</span><div id="tk"></div></div>
 <div id="cams" hidden></div>
-<div id="fv"><div id="cp" class="hit" role="application" aria-label="Kamera bewegen"><i id="fk"></i><span>Kamera</span></div><div><button id="fu" class="hit" aria-label="Kamera nach oben">Hoch</button><button id="fd" class="hit" aria-label="Kamera nach unten">Tief</button></div></div>
+<div id="fv"><div id="cp" class="hit" role="application" aria-label="Move camera"><i id="fk"></i><span>CAM</span></div><div><button id="fu" class="hit" aria-label="Camera up">UP</button><button id="fd" class="hit" aria-label="Camera down">DN</button></div></div>
 <div id="mid"><div id="pop" hidden></div><div id="btn"></div></div>
-<div id="stk" class="hit" role="application" aria-label="Steuerknüppel"><div id="kn"></div></div>
-<button id="yk" hidden aria-label="Neigung neu auf Mitte setzen"><i id="yd"></i><span>Mitte setzen</span></button>
-<div id="rb" class="hit" hidden role="slider" aria-label="Seitenruder und Bremse" aria-valuenow="0"><div id="rk"></div><span>Ruder · Bremse</span></div></div>
+<div id="stk" class="hit" role="application" aria-label="Sidestick"><div id="kn"></div></div>
+<button id="yk" hidden aria-label="Center tilt"><i id="yd"></i><span>CENTER</span></button>
+<div id="rb" class="hit" hidden role="slider" aria-label="Rudder and brakes" aria-valuenow="0"><div id="rk"></div><span>RUDDER · BRAKE</span></div></div>
 <div id="dlg" hidden><div role="dialog" aria-labelledby="d-h"><h2 id="d-h"></h2><p id="d-p"></p><div id="d-x"></div><div id="d-b"></div></div></div>
 </section>
 </div>
@@ -152,22 +154,22 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--cy);outline-off
 /*PHYS*/
 // Flugphysik: 6 Freiheitsgrade, SI-Einheiten. Körperachsen: x rechts, y oben, -z vorn.
 const KT=.514444,FT=.3048,G=9.81,D2R=Math.PI/180,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
-const jetFl=[['0',0,0,1.5],['1',.4,.012,2.1],['2',.65,.025,2.35],['3',.85,.04,2.55],['VOLL',1,.065,2.75]];
+const jetFl=[['0',0,0,1.5],['1',.4,.012,2.1],['2',.65,.025,2.35],['3',.85,.04,2.55],['FULL',1,.065,2.75]];
 const boeFl=[['0',0,0,1.5],['5',.45,.014,2.15],['15',.7,.03,2.4],['30',.95,.055,2.65],['40',1.05,.075,2.75]];
 // Fläche S, Spannweite b, Länge L, Startmasse m, Schub T, CG-Höhe H, Räder: nz Bug, mz Haupt, tr Spur
 const AC={
 a320:{name:'Airbus A320',fbw:1,m:64000,S:122.6,b:35.8,L:37.57,T:240000,CD0:.020,H:3.75,nz:-11.27,mz:1.25,tr:3.8,vr:138,v2:145,vref:133,vfe:[350,230,200,185,177],vmo:350,cr:280,roll:15,fl:jetFl,
- txt:'Fly-by-wire · 2 Triebwerke mit zusammen 240 kN · 64 t · Abheben bei 138 kt'},
+ txt:'Fly-by-wire · 2 × CFM56-5B · 64 t · VR 138 kt'},
 b738:{name:'Boeing 737-800',m:65300,S:124.6,b:35.8,L:39.5,T:242000,CD0:.021,H:3.35,nz:-14.44,mz:1.35,tr:2.86,vr:140,v2:147,vref:138,vfe:[340,250,200,175,162],vmo:340,cr:280,roll:17,fl:boeFl,
- txt:'Klassische Steuerung · 2 Triebwerke mit zusammen 242 kN · 65 t · Abheben bei 140 kt'},
+ txt:'Conventional controls · 2 × CFM56-7B · 65 t · VR 140 kt'},
 b38m:{name:'Boeing 737 MAX 8',m:68000,S:127,b:35.92,L:39.5,T:260800,CD0:.0195,H:3.5,nh:-.14,nz:-14.62,mz:.87,tr:2.88,vr:142,v2:149,vref:140,vfe:[340,250,200,175,162],vmo:340,cr:280,roll:17,fl:boeFl,
- txt:'Klassische Steuerung · 2 LEAP-1B mit zusammen 261 kN · 68 t · Abheben bei 142 kt'},
+ txt:'Conventional controls · 2 × LEAP-1B · 68 t · VR 142 kt'},
 b744:{name:'Boeing 747-400',m:285000,S:525,b:64.4,L:70.7,T:1104000,CD0:.019,H:5.6,nz:-23.36,mz:2.4,tr:5.5,vr:142,v2:152,vref:142,vfe:[365,260,230,180,175],vmo:365,cr:290,roll:11,fl:boeFl,
- txt:'Klassische Steuerung · 4 Triebwerke mit zusammen 1.104 kN · 285 t · Abheben bei 142 kt'},
+ txt:'Conventional controls · 4 × 276 kN · 285 t · VR 142 kt'},
 a388:{name:'Airbus A380',fbw:1,m:440000,S:845,b:79.75,L:72.7,T:1244000,CD0:.018,H:6.1,nz:-27.4,mz:2.4,tr:6.2,vr:140,v2:150,vref:138,vfe:[340,263,220,196,182],vmo:340,cr:290,roll:10,fl:jetFl,
- txt:'Fly-by-wire · 4 Triebwerke mit zusammen 1.244 kN · 440 t · Abheben bei 140 kt'},
+ txt:'Fly-by-wire · 4 × 311 kN · 440 t · VR 140 kt'},
 c172:{name:'Cessna 172',prop:1,m:1050,S:16.2,b:11,L:8.28,T:2500,P:134000,CD0:.034,H:1.32,nz:-1.32,mz:.32,tr:1.27,vr:55,v2:65,vref:62,vfe:[163,110,85,85],vmo:163,cr:110,roll:38,
- fl:[['0',0,0,1.55],['10',.25,.015,1.8],['20',.45,.035,1.98],['30',.6,.06,2.1]],txt:'Direkt gesteuert, Propeller mit 134 kW · 1,05 t · Abheben bei 55 kt'}};
+ fl:[['0',0,0,1.55],['10',.25,.015,1.8],['20',.45,.035,1.98],['30',.6,.06,2.1]],txt:'Lycoming IO-360 · 180 hp · 1,050 kg · VR 55 kt'}};
 for(const a of Object.values(AC)){a.AR=a.b*a.b/a.S;a.k=1/(Math.PI*a.AR*.8);a.cla=5.7*a.AR/(a.AR+2.4)*(a.prop?1.08:1.05);a.cl0=a.prop?.3:.2;
  a.I=[a.m*(a.L*.19)**2,a.m*((a.b+a.L)/2*.23)**2,a.m*(a.b*.125)**2];a.cmp=a.prop?.08:.22}
 class Sim{
@@ -190,12 +192,12 @@ class Sim{
   this._c={iv:0,vs:this.v.y,bk:this.bank,br:0,sp:this.ias,al:0};this._li=undefined;this._ac=0;this.ap=m}
  autopilot(dt){const A=this.ap,i=this.in,a=this.a,V=Math.max(this.v.length(),20),vs=this.v.y,c=this._c??={iv:0,vs,bk:this.bank,br:0,sp:this.ias,al:0},dy=A.alt-this.p.y;
   // Höhe: gewählte Sinkrate oder Automatik, rechtzeitig und weich abgefangen
-  const up=a.prop?3:lerp(15,6.5,clamp(this.p.y/11000,0,1))*clamp((this.ias-A.spd*.86)/(A.spd*.1),0,1),cap=.055*Math.abs(dy)+.02;let vt;if(A.vs!=null&&A.vs*dy>0){vt=Math.sign(A.vs)*Math.min(Math.abs(A.vs),cap);if(Math.abs(dy)<25)A.vs=null}else if(A.vs!=null&&Math.abs(A.vs)>.1)vt=A.vs;else vt=clamp(Math.sign(dy)*cap,a.prop?-3.5:-10,up);
-  const aT=clamp((vt-c.vs)*.55,-.75,.75);c.al+=(aT-c.al)*Math.min(1,dt*1.3);c.vs+=c.al*dt;const need=clamp((c.vs-vs)/V,-.05,.05);c.iv=clamp((c.iv||0)+need*dt*(a.fbw?1:.9),-.12,.12);i.y=clamp(need*(a.fbw?7:4)-this.w.x*(a.fbw?1:3)+c.iv+(1/Math.max(.7,Math.cos(this.bank))-1)*(a.fbw?.1:.5)+c.al/V*(a.fbw?2.5:4),-.6,.6);
+  const up=a.prop?3:lerp(15,6.5,clamp(this.p.y/11000,0,1))*clamp((this.ias-A.spd*.86)/(A.spd*.1),0,1),cap=.055*Math.abs(dy)+.02;let vt;if(A.gv!=null)vt=A.gv;else if(A.vs!=null&&A.vs*dy>0){vt=Math.sign(A.vs)*Math.min(Math.abs(A.vs),cap);if(Math.abs(dy)<25)A.vs=null}else if(A.vs!=null&&Math.abs(A.vs)>.1)vt=A.vs;else vt=clamp(Math.sign(dy)*cap,a.prop?-3.5:-10,up);
+  const aT=clamp((vt-c.vs)*(A.fl?1.5:.55),A.fl?-1.6:-.75,A.fl?1.6:.75);c.al+=(aT-c.al)*Math.min(1,dt*(A.fl?4:1.3));c.vs+=c.al*dt;const need=clamp((c.vs-vs)/V,-.05,.05);const hv=!a.fbw&&a.m>1.5e5;c.iv=clamp((c.iv||0)+need*dt*(a.fbw?1:a.prop?.9:.12),-.12,.12);i.y=clamp(need*(a.fbw?7:a.prop?4:hv?3.4:3.6)-this.w.x*(a.fbw?1:a.prop?3:hv?6.5:5)+c.iv+(1/Math.max(.7,Math.cos(this.bank))-1)*(a.fbw?.1:.5)+c.al/V*(a.fbw?2.5:4),-.6,.6);
   // Kurs: Querneigung baut sich mit höchstens 4 Grad je Sekunde auf und ab
   let e=A.hdg-this.hdg;e=Math.atan2(Math.sin(e),Math.cos(e));const bt=clamp(e*1.15,-A.bl,A.bl),rt=clamp((bt-c.bk)*.75,-.07,.07);c.br+=(rt-c.br)*Math.min(1,dt*1.5);c.bk+=c.br*dt;i.x=clamp((c.bk-this.bank)*2.2+this.w.z*1.2+c.br*(a.fbw?1.2:1.6),-.6,.6);
   // Fahrt: Sollwert wandert mit 1,2 kt je Sekunde
-  c.sp+=clamp(A.spd-c.sp,-.62*dt,.62*dt);if(Math.abs(c.sp-this.ias)>12)c.sp=this.ias+Math.sign(c.sp-this.ias)*12;const acc=(this.ias-(this._li??this.ias))/dt;this._li=this.ias;this._ac=lerp(this._ac||0,acc,dt*1.5);i.thr=clamp(i.thr+dt*clamp((c.sp-this.ias)*.02-this._ac*.1,-.14,.14),0,1)}
+  c.sp+=clamp(A.spd-c.sp,-.62*dt,.62*dt);if(Math.abs(c.sp-this.ias)>12)c.sp=this.ias+Math.sign(c.sp-this.ias)*12;const acc=(this.ias-(this._li??this.ias))/dt;this._li=this.ias;this._ac=lerp(this._ac||0,acc,dt*1.5);i.thr=A.rt?Math.max(0,i.thr-dt*.4):clamp(i.thr+dt*clamp((c.sp-this.ias)*.02-this._ac*.1,-.14,.14),0,1)}
  step(dt){const a=this.a,i=this.in;if(this.dead)return;this.t+=dt;if(this.ap&&!this.on)this.autopilot(dt);
   this.flp+=clamp(this.fl-this.flp,-dt*.22,dt*.22);this.gp+=clamp(this.gear-this.gp,-dt*.14,dt*.14);
   const spT=this.spl||(this.on&&!a.prop&&i.thr<.05&&this.v.length()>10&&this.landed)?1:0;this.sp+=clamp(spT-this.sp,-dt*1.1,dt*1.1);
@@ -237,7 +239,7 @@ class Sim{
    const pts=this.gp>.9?[[0,-a.H-a.cmp*.99-(a.nh||0),a.nz,a.mz/(a.mz-a.nz),1],[-a.tr,-a.H-a.cmp,a.mz,-a.nz/(a.mz-a.nz)/2,0],[a.tr,-a.H-a.cmp,a.mz,-a.nz/(a.mz-a.nz)/2,0]]:[];
    const wW=this.w.clone().applyQuaternion(this.q);
    for(const [x,y,z,sh,isN] of pts){const R=new THREE.Vector3(x,y,z).applyQuaternion(this.q),X=this.p.x+R.x,Z=this.p.z+R.z,gh=this.ground(X,Z),c=gh-(this.p.y+R.y);if(c<=0)continue;
-    if(gh<.6&&!onPaved(X,Z))return this.die('Ins Wasser geraten.');
+    if(gh<.6&&!onPaved(X,Z))return this.die('Ditched in the water.');
     const vc=wW.clone().cross(R).add(this.v),ks=sh*a.m*G/a.cmp,N=clamp(ks*c-vc.y*1.1*Math.sqrt(ks*sh*a.m),0,sh*a.m*G*9);
     if(!isN){this.on=1;if(!was&&this.air>1.5)this.touch(-this.v.y)}else nose=1;
     const f=this._f.clone().setY(0).normalize();if(isN){const st=clamp(i.x+i.r,-1,1)*lerp(.9,.03,sst(3,38,spd));f.applyAxisAngle(new THREE.Vector3(0,1,0),-st)}
@@ -245,11 +247,11 @@ class Sim{
     const br=isN?0:i.brk*(rw?.42:.25),roll=rw?.014:.07,Fw=new THREE.Vector3(0,N,0).addScaledVector(s,-mu*N*vl/(Math.abs(vl)+.4)).addScaledVector(f,-(br+roll)*N*vf/(Math.abs(vf)+.4));
     FW.add(Fw);TQ.add(R.cross(Fw))}
    // Zelle: Heck, Bug, Flügelspitzen, Rumpf
-   for(const [x,y,z,w] of [[0,-a.H*.12,a.L*.5,'tail'],[0,-a.H*.35,-a.L*.44,'Bug'],[a.b*.48,a.b*(a.prop?.07:.035),a.b*.12,'rechte Tragfläche'],[-a.b*.48,a.b*(a.prop?.07:.035),a.b*.12,'linke Tragfläche'],[0,-a.H*.55,0,'Rumpf']]){
+   for(const [x,y,z,w] of [[0,-a.H*.12,a.L*.5,'tail'],[0,-a.H*.35,-a.L*.44,'Bug'],[a.b*.48,a.b*(a.prop?.07:.035),a.b*.12,'right wing'],[-a.b*.48,a.b*(a.prop?.07:.035),a.b*.12,'left wing'],[0,-a.H*.55,0,'fuselage']]){
     const R=new THREE.Vector3(x,y,z).applyQuaternion(this.q),c=this.ground(this.p.x+R.x,this.p.z+R.z)-(this.p.y+R.y);if(c<=0)continue;
     if(w=='tail'&&this.v.y>-5&&this.ra<a.H){const N=clamp(c*a.m*G*2,0,a.m*G*.6),Fw=new THREE.Vector3(0,N,0);TQ.add(R.cross(Fw));if(!this.tail){this.tail=1;this.ev.push(['tail'])}continue}
-    return this.die(this.ground(this.p.x,this.p.z)<.6?'Ins Wasser gestürzt.':w=='Rumpf'&&this.gp<.9?'Mit eingefahrenem Fahrwerk aufgesetzt.':w=='tail'?'Mit dem Heck aufgeschlagen.':'Bodenberührung: '+w+'.')}}
-  if((!this.on||this.v.length()>16)&&hitBox(this.p.x,this.p.y,this.p.z,a.b*.35))return this.die('Mit einem Gebäude kollidiert.');
+    return this.die(this.ground(this.p.x,this.p.z)<.6?'Crashed into the water.':w=='fuselage'&&this.gp<.9?'Landed with the gear retracted.':w=='tail'?'Tail struck the ground.':'Ground contact: '+w+'.')}}
+  if((!this.on||this.v.length()>16)&&hitBox(this.p.x,this.p.y,this.p.z,a.b*.35))return this.die('Collided with a building.');
   if(this.dead)return;
   this.air=this.on||nose?0:this.air+dt;
   TQ.applyQuaternion(qi);acc.x+=TQ.x/a.I[0];acc.y+=TQ.y/a.I[1];acc.z+=TQ.z/a.I[2];
@@ -267,5 +269,5 @@ class Sim{
 const rwyR=s=>onPaved(s.p.x,s.p.z)?1:3;
 /*END*/
 </script>
-<script src="v17/boot.js"></script>
+<script src="v18/boot.js"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>

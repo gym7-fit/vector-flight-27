@@ -62,7 +62,8 @@ def load(path):
                     pos[0]+=r;o['s'].extend((f,m,q) for q in ears(o['v'],R,f))
             elif k=='kids':
                 for _ in range(int(t[1])):
-                    while not L[pos[0]].startswith('OBJECT'):pos[0]+=1
+                    while pos[0]<len(L) and not L[pos[0]].startswith('OBJECT'):pos[0]+=1
+                    if pos[0]>=len(L):break
                     o['k'].append(parse())
                 return o
         return o

@@ -1,0 +1,78 @@
+import re,sys
+R={}
+R['index.html']=[
+('<html lang="de">','<html lang="en">'),('aria-label="3D-Ansicht"','aria-label="3D view"'),("Flight Simulator · Fassung","Flight Simulator · Version"),("Wird geladen …","Loading …"),("Noch einmal versuchen","Try again"),
+('>Flugzeug</button>','>AIRCRAFT</button>'),('>Wetter</button>','>WEATHER</button>'),('>Steuerung</button>','>SETTINGS</button>'),('>Quellen</button>','>CREDITS</button>'),
+('>Flughafen<select','>Airport<select'),('>Karte und Flugplan<small','>MAP &amp; FLIGHT PLAN<small'),('>Stellplatz<select','>Stand<select'),('<h2>Lackierung</h2>','<h2>Livery</h2>'),
+('Eigene Dateien: Textur im UV-Layout des FlightGear-Modells. Sie bleibt auf deinem Gerät.','Custom files: texture in the UV layout of the FlightGear model. It stays on your device.'),
+('<h2>Steuern mit</h2>','<h2>Flight controls</h2>'),('Touch-Knüppel','Virtual sidestick'),('Handy kippen','Device tilt'),('>Empfindlichkeit<','>Control sensitivity<'),
+('<h2>Höhenruder</h2><div class="seg two" id="c-inv"><button data-v="0">Ziehen hebt die Nase</button><button data-v="1">Umgekehrt</button></div>','<div id="c-tw" hidden><h2>Tilt pitch axis</h2><div class="seg two" id="c-tp"><button data-v="1">Normal</button><button data-v="-1">Inverted</button></div><h2>Tilt roll axis</h2><div class="seg two" id="c-tr"><button data-v="1">Normal</button><button data-v="-1">Inverted</button></div><div class="seg two"><button id="c-ts">Tilt setup assistant</button></div></div><h2>Sidestick pitch axis</h2><div class="seg two" id="c-inv"><button data-v="0">Pull = nose up</button><button data-v="1">Inverted</button></div><h2>Camera drag</h2><div class="seg two" id="c-cam"><button data-v="1">Follow finger</button><button data-v="-1">Inverted</button></div>'),
+('<h2>Bildschirm</h2>','<h2>Display</h2>'),('Vollbild an oder aus','Toggle full screen'),('<h2>Kondensstreifen</h2>','<h2>Contrails</h2>'),('Nur in kalter Höhe','Realistic'),('>Immer<','>Always<'),('<h2>Grafik</h2>','<h2>Graphics</h2>'),('>Automatisch<','>Auto<'),('>Schärfer<','>Quality<'),('>Flüssiger<','>Performance<'),
+('Lädt …</button>','Loading …</button>'),
+('Fahrt kt<b','IAS<b'),('Höhe ft<b','ALT ft<b'),('>ft/min<b','>V/S fpm<b'),('Kurs<b','HDG<b'),
+('>Ansicht<b','>View<b'),('aria-label="Schub"','aria-label="Thrust"'),('<span>Ruder</span>','<span>RUD</span>'),('aria-label="Kamera bewegen"','aria-label="Move camera"'),('<span>Kamera</span>','<span>CAM</span>'),('aria-label="Kamera nach oben">Hoch','aria-label="Camera up">UP'),('aria-label="Kamera nach unten">Tief','aria-label="Camera down">DN'),
+('aria-label="Steuerknüppel"','aria-label="Sidestick"'),('aria-label="Neigung neu auf Mitte setzen"','aria-label="Center tilt"'),('<span>Mitte setzen</span>','<span>CENTER</span>'),('aria-label="Seitenruder und Bremse"','aria-label="Rudder and brakes"'),('Ruder · Bremse','RUDDER · BRAKE'),
+('Ins Wasser geraten.','Ditched in the water.'),
+("txt:'Fly-by-wire · 2 Triebwerke mit zusammen 240 kN · 64 t · Abheben bei 138 kt'","txt:'Fly-by-wire · 2 × CFM56-5B · 64 t · VR 138 kt'"),
+("txt:'Klassische Steuerung · 2 Triebwerke mit zusammen 242 kN · 65 t · Abheben bei 140 kt'","txt:'Conventional controls · 2 × CFM56-7B · 65 t · VR 140 kt'"),
+("txt:'Klassische Steuerung · 2 LEAP-1B mit zusammen 261 kN · 68 t · Abheben bei 142 kt'","txt:'Conventional controls · 2 × LEAP-1B · 68 t · VR 142 kt'"),
+("txt:'Klassische Steuerung · 4 Triebwerke mit zusammen 1.104 kN · 285 t · Abheben bei 142 kt'","txt:'Conventional controls · 4 × 276 kN · 285 t · VR 142 kt'"),
+("txt:'Fly-by-wire · 4 Triebwerke mit zusammen 1.244 kN · 440 t · Abheben bei 140 kt'","txt:'Fly-by-wire · 4 × 311 kN · 440 t · VR 140 kt'"),
+("txt:'Direkt gesteuert, Propeller mit 134 kW · 1,05 t · Abheben bei 55 kt'","txt:'Lycoming IO-360 · 180 hp · 1,050 kg · VR 55 kt'"),
+("['VOLL',1","['FULL',1"),
+]
+R['main.js']=[
+("toLocaleString('de-DE')","toLocaleString('en-US')"),
+("['bahn','Startbahn '+RW],['ils','Landeanflug'],['stadt',DE?'Über der Umgebung':'Über der Stadt'],['reise','Reiseflug'],['gate','Gate / Stellplatz']","['gate','Gate / Stand'],['bahn','Runway '+RW],['ils','Final approach'],['stadt','Local area'],['reise','Cruise']"),
+("['Verfolger','Cockpit','Kabine','Tower','Vorbeiflug','Leitwerk']","['Chase','Cockpit','Cabin','Tower','Flyby','Tail']"),
+("k+' konnte nicht geladen werden. Deutschland braucht Internet und läuft nur in der App, nicht in der Vorschau.'","k+' could not be loaded. Germany needs an internet connection and is only available in the app, not in this preview.'"),
+("Eigenes PNG","Custom PNG"),("Dieses Bild konnte nicht gelesen werden.","This image could not be read."),("'Losfliegen'","'FLY'"),("'Modell lädt … '+Math.round(p*100)+' %'","'Loading aircraft … '+Math.round(p*100)+'%'"),("Modell nicht geladen, noch einmal tippen","Aircraft not loaded, tap to retry"),
+("'Cockpit lädt …'","'Loading flight deck …'"),("'Cockpit lädt … '+Math.round(p*100)+' %'","'Loading flight deck … '+Math.round(p*100)+'%'"),("Cockpit konnte nicht geladen werden","Flight deck could not be loaded"),
+("dialog('Pause','',[['Weiterfliegen',resume],['Karte und Flugplan',()=>openPlan()],['Wetter und Uhrzeit',()=>{dialog('Wetter und Uhrzeit','',[['Übernehmen'","dialog('PAUSED','',[['Resume',resume],['Map & flight plan',()=>openPlan()],['Weather & time',()=>{dialog('Weather & time','',[['Apply'"),
+("['Neu starten',start],['Steuerung und Grafik',()=>{dialog('Steuerung und Grafik','',[['Fertig',pause],['Hilfe',help]])","['Restart flight',start],['Settings',()=>{dialog('Settings','',[['Done',pause],['Help',help]])"),
+("['Zum Hauptmenü',toMenu]])}\n","['Main menu',toMenu]])}\n"),
+("Kippen ist aktiv. Die jetzige Haltung gilt als Mitte.","Device tilt active. The current attitude is neutral."),("Kippen ist hier nicht möglich. In der Claude-App sind die Lagesensoren gesperrt. Öffne den Simulator in Safari oder Chrome auf dem Handy.","Device tilt is not available here. Open the simulator in Safari or Chrome on your phone or tablet."),
+("['fl','Klappen'],['ge','Fahrwerk'],['sp','Spoiler'],['br','Bremse'],['li','Licht'],['ap','Autopilot']","['fl','FLAPS'],['ge','GEAR'],['sp','SPD BRK'],['br','BRAKES'],['li','LIGHTS'],['ap','AUTOPILOT']"),
+("Der Autopilot lässt sich erst nach dem Abheben einschalten. Die Werte kannst du schon einstellen.","Autopilot engages after lift-off. Values can be preselected."),
+("[['Verfolger',0],['Cockpit',1],['Vor dem Flügel',2,0],['Über dem Flügel',2,1],['Hinter dem Flügel',2,2],['Andere Seite','s'],['Gang',2,3],['Freie Kamera',2,4],['Leitwerk',5],['Vorbeiflug',4],['Tower',3]]","[['Chase',0],['Cockpit',1],['Window FWD',2,0],['Window wing',2,1],['Window AFT',2,2],['Switch side','s'],['Aisle',2,3],['Free cabin',2,4],['Tail',5],['Flyby',4],['Tower',3]]"),
+("?'Kabine':c[0]","?'Cabin':c[0]"),("Wischen: umsehen. Kamera-Knopf: fliegen. Zwei Finger: Zoom.","Drag to look, CAM pad to move, pinch to zoom."),
+("[['spd','Fahrt'],['hdg','Kurs'],['alt','Höhe'],['vs','V/S']]","[['spd','SPD'],['hdg','HDG'],['alt','ALT'],['vs','V/S']]"),("${n} verringern","${n} decrease"),("${n} erhöhen","${n} increase"),('aria-label="Route seitlich folgen">NAV<','aria-label="LNAV">LNAV<'),('aria-label="Größte Querneigung">Bank<','aria-label="Bank angle limit">BANK<'),('<button id="ap-on">Autopilot<','<button id="ap-on">AP<'),
+("sim.ap?'EIN':'AUS'","sim.ap?'ON':'OFF'"),("A[k]?'EIN':'AUS'","A[k]?'ON':'OFF'"),
+("v?'An':'Aus'","v?'ON':'OFF'"),
+("'Schub '+Math.round(sim.in.thr*100)+' %, Seitenruder '","'Thrust '+Math.round(sim.in.thr*100)+'%, rudder '"),
+("'KLAPPEN'","'FLAPS'"),("'RÄDER UND STEUERUNG'","'WHEEL / F/CTL'"),("'QR L'","'L AIL'"),("'QR R'","'R AIL'"),("'HR L'","'L ELEV'"),("'HR R'","'R ELEV'"),("'SEITENRUDER'","'RUDDER'"),("'FLÜGELSPITZE '","'WING TIP DEFL '"),
+("'AKTIV / FLUGPLAN'","'ACTIVE / FPL'"),("'ANFLUG 3,0°'","'APPR 3.0°'"),
+(".replace('.',',')+' NM'",".slice(0)+' NM'"),
+("a.prop?'Fest':s.gp>.98?'Unten':s.gp<.02?'Oben':'Fährt …'","a.prop?'FIXED':s.gp>.98?'DOWN':s.gp<.02?'UP':'TRANSIT'"),("s.in.brk?(s.rev?'Umkehrschub':'An'):'Aus'","s.in.brk?(s.rev?'REV':s.v.length()<1?'PARK':'ON'):'OFF'"),("s.sp>.5?'Offen':'Zu'","s.sp>.5?'EXT':s.sp>.05?'MOVING':'RET'"),("s.ap?'An':'Aus'","s.ap?'ON':'OFF'"),("?'Auto':'Manuell'","?'AUTO':'MAN'"),
+("['Fenster vorn','Tragfläche','Fenster hinten','Gang','Freie Kamera']","['Window FWD','Window wing','Window AFT','Aisle','Free cabin']"),
+("'Strömungsabriss: Nase senken, Schub geben'","'STALL'"),("'Zu schnell für die Klappen'","'FLAP OVERSPEED'"),("'Überfahrt: Schub reduzieren'","'OVERSPEED'"),("'Querlage zu groß'","'BANK ANGLE'"),("'Gelände! Hochziehen!'","'TERRAIN · PULL UP'"),("'Fahrwerk ausfahren':'';","'TOO LOW GEAR':'';"),
+("W.startsWith('Querlage')?'bank-angle':W.startsWith('Fahrwerk')?'too-low-gear'","W.startsWith('BANK')?'bank-angle':W.startsWith('TOO')?'too-low-gear'"),("if(W[0]=='G')","if(W.startsWith('TERR'))"),
+("'Schub ganz zurück':!s.in.brk?'Bremsen':'Mit dem Knüppel auf der Mittellinie bleiben'","'Thrust idle':!s.in.brk?'Brakes':'Hold the centerline'"),("t='Bremse lösen'","t='Release parking brake'"),("'Schubhebel ganz nach oben schieben':'Klappen setzen, dann Schub geben'","'Set takeoff thrust':'Set takeoff flaps'"),("`Auf der Mittellinie bleiben, bei ${a.vr} kt abheben`","`Hold centerline · rotate at ${a.vr} kt`"),("'Knüppel sanft nach unten ziehen'","'ROTATE'"),
+("'Schub raus, Nase leicht anheben'","'Thrust idle · flare'"),("t='Fahrwerk ausfahren'","t='Gear down'"),("'Klappen weiter ausfahren'","'Extend flaps'"),("'zu hoch, sinken':I.gs<-.35?'zu tief, flacher sinken':'Gleitpfad passt'","'above glideslope':I.gs<-.35?'below glideslope':'on glideslope'"),("'nach links':I.loc>.5?'nach rechts':'auf Kurs'","'fly left':I.loc>.5?'fly right':'on localizer'"),("· Ziel ${a.vref} kt","· VREF ${a.vref}"),
+("'Fahrwerk einfahren'","'Positive climb · gear up'"),("'Klappen stufenweise einfahren'","'Retract flaps on schedule'"),("'Nase etwas senken'","'Reduce pitch'"),("`Weiter steigen, etwa ${a.prop?8:15}° Nase hoch`","`Climb · pitch ${a.prop?8:15}°`"),("t='Klappen einfahren'","t='Retract flaps'"),
+("dialog('Bruchlandung',e[1],[['Neu versuchen',start],['Zum Hauptmenü',toMenu]])","dialog('Aircraft destroyed',e[1],[['Restart flight',start],['Main menu',toMenu]])"),
+("'Butterweich gelandet':vs<300?'Saubere Landung':'Gelandet, etwas hart'):'Gelandet, aber neben der Piste'","'Smooth landing':vs<300?'Good landing':'Firm landing'):'Landed off runway'"),
+("Sinkrate beim Aufsetzen: ${vs} ft/min\\nAufsetzpunkt: ${on?tz+' m hinter der Schwelle, ':''}${off.toFixed(1).replace('.',',')} m neben der Mittellinie\\nAufsetzfahrt: ${Math.round(d.kt)} kt${stats.tail?'\\nDas Heck hat die Bahn berührt.':''}\\n\\nWertung: ${Math.round(pt)} von 100","Touchdown rate: ${vs} fpm\\nTouchdown point: ${on?tz+' m from threshold, ':''}${off.toFixed(1)} m off centerline\\nTouchdown speed: ${Math.round(d.kt)} kt${stats.tail?'\\nTail strike.':''}\\n\\nScore: ${Math.round(pt)} / 100"),
+("[['Noch einmal',start],['Weiterrollen',resume],['Zum Hauptmenü',toMenu]]","[['Fly again',start],['Continue taxi',resume],['Main menu',toMenu]]"),
+("dialog('Grafik unterbrochen','Das Gerät hat den Grafikspeicher freigegeben. Bitte die Seite neu laden.',[['Neu laden'","dialog('Graphics interrupted','The device released its graphics memory. Please reload.',[['Reload'"),
+]
+R['plan.js']=[
+("DE?'Schließen'","'Close'"),('aria-label="Schließen"','aria-label="Close"'),('aria-label="Näher"','aria-label="Zoom in"'),('aria-label="Weiter weg"','aria-label="Zoom out"'),("Die Flugplandaten laden noch …","Loading navigation data …"),("Die Flugplandaten konnten nicht geladen werden. Bitte prüfe die Verbindung und öffne die Karte noch einmal.","Navigation data could not be loaded. Check the connection and open the map again."),
+('class="t">Alles<','class="t">Route<'),("mode=='fly'?'Übernehmen':'Plan übernehmen'","mode=='fly'?'ACTIVATE':'SAVE FLIGHT PLAN'"),("'Wegpunkte, SID, STAR, Stellplätze'","'Waypoints, SID, STAR, stands'"),
+("<label>Start<select","<label>Departure<select"),("<label>Beginnen<select","<label>Position<select"),(">Auf der Startbahn<",">Runway<"),(">Gate oder Stellplatz<",">Gate / stand<"),("<label>Platz<select","<label>Stand<select"),("${standsOf(AP).length} Plätze. Du kannst sie auch auf der Karte antippen.","${standsOf(AP).length} stands. You can also tap them on the map."),
+("<label>Startbahn<","<label>Runway<"),("S.length?'Keine':'Keine freien Daten'","S.length?'None':'No free data'"),("A.length?'Keine':'Keine freien Daten'","A.length?'None':'No free data'"),("<label>Übergang<","<label>Transition<"),("'Keiner'","'None'"),("<h2>Strecke</h2>","<h2>Route</h2>"),(" nach vorn"," move forward"),(" entfernen"," remove"),
+("<label>Hinzufügen<input","<label>Add<input"),("Wegpunkt, VOR, Flughafen","Waypoint, VOR, airport"),(">Über Luftstraßen<",">Airway routing<"),(">Strecke leeren<",">Clear route<"),("<h2>Ziel</h2><label>Flughafen<","<h2>Arrival</h2><label>Airport<"),("<label>Landebahn<","<label>Runway<"),("<label>Anflug<","<label>Approach<"),("'Direkt auf die Mittellinie'","'Vectors to final'"),("<label>Reisehöhe<","<label>Cruise ALT<"),("', etwa '+Math.max(1,Math.round((D/V+360)/60))+' Minuten'","' · ETE '+Math.max(1,Math.round((D/V+360)/60))+' min'"),
+(" NM entfernt"," NM"),("Kein Wegpunkt mit diesem Namen in der Region.","No waypoint with this name in the region."),("['Wegpunkt','VOR/DME','NDB','Flughafen']","['Waypoint','VOR/DME','NDB','Airport']"),
+("b.toFixed(3).replace('.',',')+'° N  '+Math.abs(l).toFixed(3).replace('.',',')+(l<0?'° W':'° O')","'N'+b.toFixed(3)+'° '+(l<0?'W':'E')+Math.abs(l).toFixed(3)+'°'"),
+("['Gate oder Stellplatz','Frachtplatz','Allgemeine Luftfahrt','Militär']","['Gate / stand','Cargo','General aviation','Military']"),(", Nase ${",", HDG ${"),("Hier starten","Start here"),("'Start am Platz '+s[0]","'Departure stand '+s[0]"),("Als Ziel","Set as arrival"),("'Zur Route':'Entfernen'","'Add to route':'Remove'"),(">Schließen<",">Close<"),
+("Keine Daten, Start auf der Bahn","No data, starting on the runway"),("Pushback läuft. Mit dem Ruder lenken, noch einmal tippen zum Anhalten.","Pushback in progress. Steer with the rudder, tap again to stop."),("'Ende'","'END'"),("'Pushback anhalten':'Pushback'","'STOP PUSHBACK':'PUSHBACK'"),(".replace('.',',')",""),
+]
+R['route.js']=[("'Platz'","'Stand'"),("'GEGEN'","'DWIND'"),("'QUER'","'BASE'"),("[['Direkt',[]]]","[['Direct',[]]]"),("t[0]=='Direkt'","t[0]=='Direct'")]
+R['de.js']=[("'Kartendienste: '","'Map services: '"),("' geladen'","' loaded'"),("' Fehler'","' errors'"),("'Karte lädt …'","'Loading scenery …'"),("': Luftbilder laden … noch '","': loading imagery … '"),("'Karte nicht erreichbar'","'Map services not reachable'"),("'Satellit 2016'","'Satellite 2016'"),("'Satellit 2020'","'Satellite 2020'"),("'Luftbild '","'Imagery '")]
+R['boot.js']=[("Der Simulator konnte nicht starten (","The simulator could not start ("),("'3D-Bibliothek'","'3D library'"),("3D-Bibliothek lädt …","Loading 3D library …"),("Dieser Browser hat kein WebGL 2 oder es ist ausgeschaltet.","This browser does not support WebGL 2 or it is disabled."),("' lädt … '+q+' %'","' · loading … '+q+'%'"),("Gelände und Himmel werden aufgebaut …","Building terrain and sky …"),("'Zeitüberschreitung'","'Timeout'"),("' lädt nicht: '","' did not load: '"),("' lädt nicht'","' did not load'"),("'Landschaft'","'Scenery'"),("'Bilder'","'Textures'"),("'Antwort '","'HTTP '"),("'WebGL-Prüfung'","'WebGL check'")]
+for p,L in R.items():
+    s=open('/home/claude/sim/'+p).read()
+    for a,b in L:
+        if a not in s:print('FEHLT',p,a[:70]);continue
+        s=s.replace(a,b)
+    open('/home/claude/sim/'+p,'w').write(s)
