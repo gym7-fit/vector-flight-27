@@ -9,7 +9,7 @@ const apRec=k=>k=='KSFO'?SFD:APD.find(a=>a[0]==k);
 function rwLoc(k,n){if(!DE&&k=='KSFO'){const N=[['28R','10L'],['28L','10R'],['19L','01R'],['19R','01L']];for(let i=0;i<4;i++){const j=N[i].indexOf(n);if(j>=0){const[x,z,a,l]=INF.runways[i];return{ap:k,n,x,z,a:a+(j?Math.PI:0),l,el:EL,dt:0}}}return null}
  const r=apRec(k)?.[5].find(r=>r[0]==n||r[1]==n);if(!r)return null;if(DE){const A=APL.find(a=>a.k==k);for(const q of A.r){const j=q.n.indexOf(n);if(j>=0)return{ap:k,n,x:q.d[0],z:q.d[1],a:q.d[2]+(j?Math.PI:0),l:q.d[3],el:A.el,dt:q.dt[j]||0}}}
  const he=r[1]==n,p=GEO.loc(...(he?[r[4],r[5]]:[r[2],r[3]])),t=GEO.loc(...(he?[r[2],r[3]]:[r[4],r[5]]));return{ap:k,n,x:(p[0]+t[0])/2,z:(p[1]+t[1])/2,a:Math.atan2(t[0]-p[0],p[1]-t[1]),l:Math.hypot(t[0]-p[0],t[1]-p[1])/2,el:(r[9]+r[10])/2,dt:0}}
-const rwNames=k=>(apRec(k)?.[5]||[]).filter(r=>r[6]>25).flatMap(r=>[r[0],r[1]]).sort();
+const rwNames=k=>(apRec(k)?.[5]||[]).filter(r=>r[6]>17).flatMap(r=>[r[0],r[1]]).sort();
 const AP_=INF.ap||'KSFO',RW_=INF.rw||'28R';
 let ACT=rwLoc(AP_,RW_);ACT.td=ACT.l-(RL-TD);
 const actP=(p,A=ACT)=>{const c=Math.cos(A.a),s=Math.sin(A.a),x=p.x-A.x,z=p.z-A.z;return{u:x*c+z*s,v:-x*s+z*c}},rwPt=(A,u,v)=>{const c=Math.cos(A.a),s=Math.sin(A.a);return[A.x+u*c-v*s,A.z+u*s+v*c]};
