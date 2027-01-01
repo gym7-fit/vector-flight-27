@@ -34,7 +34,7 @@ async function eox(z,x,y){const k=z+'/'+x+'/'+y;if(eoxC.has(k))return eoxC.get(k
 const PX=coarse0()?(/fluss/.test(cfg0().gq)?256:512):512;function coarse0(){return matchMedia('(pointer:coarse)').matches}function cfg0(){try{return JSON.parse(localStorage.getItem('flugsim3')||'{}')}catch{return{}}}
 async function photo(z,x,y,px=PX){const c=cvs(px,px),g=c.getContext('2d',{willReadFrequently:z>EZ-1}),s=ME/2**z,mx=(x+.5)*s-ME/2,my=ME/2-(y+.5)*s;let have=0;
  const under=async()=>{const k=Math.max(0,z-EZ),f=2**k,b=await eox(z-k,Math.floor(x/f),Math.floor(y/f));if(!b)return 0;const w=b.width/f;g.globalCompositeOperation='destination-over';g.imageSmoothingQuality='high';g.drawImage(b,(x%f)*w,(y%f)*w,w,w,0,0,px,px);g.globalCompositeOperation='source-over';return 1};
- if(z>=13){const[lx,lz]=toL(mx,my),a=APL.reduce((p,q)=>Math.hypot(q.x-lx,q.z-lz)<Math.hypot(p.x-lx,p.z-lz)?q:p);if(Math.hypot(a.x-lx,a.z-lz)<26000)for(const n of a.src){if(dead(n))continue;
+ if(z>=11){const[lx,lz]=toL(mx,my),a=APL.reduce((p,q)=>Math.hypot(q.x-lx,q.z-lz)<Math.hypot(p.x-lx,p.z-lz)?q:p);if(Math.hypot(a.x-lx,a.z-lz)<26000)for(const n of a.src){if(dead(n))continue;
   try{const b=await bmp(await get(SRC[n][0].replaceAll('{w}',px).replace('{b}',[mx-s/2,my-s/2,mx+s/2,my+s/2].map(v=>v.toFixed(2)).join()),n,25000)),t=cvs(px,px),q=t.getContext('2d',{willReadFrequently:true});q.drawImage(b,0,0,px,px);b.close?.();
    // außerhalb des Landes liefern die Dienste Weiß: solche Flächen mit der nächsten Quelle füllen
    const d=q.getImageData(0,0,px,px),D=d.data;let w=0,N=0;for(let i=0;i<D.length;i+=4*67){N++;if(D[i+3]<9||D[i]>252&&D[i+1]>252&&D[i+2]>252)w++}if(w>N*.985)continue;if(w>N*.02){for(let i=0;i<D.length;i+=4)if(D[i]>251&&D[i+1]>251&&D[i+2]>251)D[i+3]=0;q.putImageData(d,0,0)}
@@ -46,8 +46,11 @@ const rwA={value:Array.from({length:4},()=>new THREE.Vector4(0,0,0,0))},rwB={val
 function groundMat(t,hi){const m=new THREE.MeshLambertMaterial({map:t});m.defines={SKYFOG:1};const hU={value:hi};m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,GU,{hi:hU});s.vertexShader='varying vec3 vWP,vWN;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(position,1.)).xyz;vWN=normal;');
  s.fragmentShader='varying vec3 vWP,vWN;uniform vec4 rwA[4],rwB[4];uniform float hi;float gWet=0.;\n'+SKY+RWY+'\n'+s.fragmentShader.replace('#include <map_fragment>','').replace('#include <color_fragment>',`
 vec2 P=vWP.xz;float dist=length(vWP-cameraPosition),near=1.-smoothstep(40.,420.,dist);vec4 n2=texture2D(nT,P/420.),n3=texture2D(nT,P/47.),n4=texture2D(nT,P/6.),n5=texture2D(nT,P/1.7);
-vec3 col=texture2D(map,vMapUv).rgb;float lum=dot(col,vec3(.3,.55,.15)),gr=smoothstep(.0,.03,col.g-max(col.r*.96,col.b));
-col=mix(vec3(lum),col,1.04)*.98;float wat=smoothstep(.0,.02,col.b-col.r*1.05)*smoothstep(.1,.04,lum);
+vec3 col=texture2D(map,vMapUv).rgb;
+// Satellitenbild: Blaustich des Dunstes herausrechnen, damit es zum Luftbild passt
+if(hi<.5){float l0=dot(col,vec3(.3,.55,.15));col=max(col-vec3(.004,.006,.016),0.)*vec3(1.22,1.12,.86)*1.12;col=mix(col,vec3(l0)*vec3(.95,1.06,.62),.25*smoothstep(.12,.03,l0));}
+float lum=dot(col,vec3(.3,.55,.15)),gr=smoothstep(.0,.03,col.g-max(col.r*.96,col.b));
+col=mix(vec3(lum),col,1.04)*.98;float wat=(1.-smoothstep(.05,.6,vWP.y))*smoothstep(.16,.06,lum);// nur das Meer spiegelt; dunkle Wälder sind kein Wasser
 // Feinstruktur, wo das Luftbild am Boden zu grob wird
 col*=mix(1.,.55+.55*n4.r+.35*n5.b,near*(.35+.5*gr)*(1.-wat));col*=mix(1.,.78+.44*n3.r,(1.-hi)*.8*(1.-wat));
 float w=max(fwidth(P.x)+fwidth(P.y),.02);for(int i=0;i<4;i++){if(rwB[i].x>0.)rwy(P,rwA[i].xy,rwA[i].z,vec2(rwB[i].x,rwA[i].w),w,n3,n4,near,col);}
@@ -59,7 +62,7 @@ if(night>.05){float fl_=exp(-dot(vWP.xz-apC,vWP.xz-apC)/810000.)*night*(1.-smoot
 const TILES=new Map,NG=24;let loading=0,tick=0;const jobs=[];
 const tk=(z,x,y)=>z+'/'+x+'/'+y;
 function tile(z,x,y){const k=tk(z,x,y);let t=TILES.get(k);if(!t){const s=ME/2**z,mx=(x+.5)*s-ME/2,my=ME/2-(y+.5)*s,[cx,cz]=toL(mx,my);t={k,z,x,y,s,mx,my,cx,cz,w:s*KM,st:0,u:0,tr:0};TILES.set(k,t)}t.u=tick;return t}
-async function loadTile(t){t.st=1;loading++;try{const dz=Math.min(t.z,DZ),f=2**(t.z-dz);const[p]=await Promise.all([photo(t.z,t.x,t.y,t.z<14?256:PX),demLoad(dz,Math.floor(t.x/f),Math.floor(t.y/f))]);if(!p)throw 0;if(!TILES.has(t.k))return;
+async function loadTile(t){t.st=1;loading++;try{const dz=Math.min(t.z,DZ),f=2**(t.z-dz);const[p]=await Promise.all([photo(t.z,t.x,t.y,t.z<11?256:PX),demLoad(dz,Math.floor(t.x/f),Math.floor(t.y/f))]);if(!p)throw 0;if(!TILES.has(t.k))return;
   const P=[],UV=[],I=[],N=[],n=NG,W=n+3,e=t.s/n,hs=new Float32Array((n+3)*(n+3)),zm=dz;
   for(let j=-1;j<=n+1;j++)for(let i=-1;i<=n+1;i++){const[x,z]=toL(t.mx-t.s/2+i*e,t.my+t.s/2-j*e);hs[(j+1)*W+i+1]=ground(x,z,zm)}
   const d=e*KM,sk=Math.max(4,t.w*.03);for(let j=-1;j<=n+1;j++)for(let i=-1;i<=n+1;i++){const a=clamp(i,0,n),b=clamp(j,0,n),[x,z]=toL(t.mx-t.s/2+a*e,t.my+t.s/2-b*e),q=(b+1)*W+a+1,edge=a!=i||b!=j,ge=-(hs[q+1]-hs[q-1])/(2*d),gn=(hs[q+W]-hs[q-W])/(2*d);P.push(x-t.cx,hs[q]-(edge?sk:0),z-t.cz);UV.push(a/n,b/n);const nx=ge*CC-gn*CS,nz=-(ge*CS+gn*CC),l=Math.hypot(nx,1,nz);N.push(nx/l,1/l,nz/l)}
