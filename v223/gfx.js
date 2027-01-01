@@ -78,19 +78,19 @@ function setSky(alt=0){const h=WX.hour,ha=(h-WX.tz()+(globalThis.GEO_LL?.()?.[1]
 
 // ---- Volumenwolken
 const HAZE=1900,CL=`#define HZ 1900.\nprecision highp sampler2D;precision highp sampler3D;uniform sampler3D n3;
-float gT=9e9,gR=.5,gC=0.,gB=0.,gH=0.;const float MR=0.522,MG=0.494;
+float gD=0.,gT=9e9,gR=.5,gC=0.,gB=0.,gH=0.;const float MR=0.522,MG=0.494;
 // Dichte mit Vorzeichen: über 0 in der Wolke, unter 0 grobes Maß für den Abstand zum Rand. Daraus folgen Schrittweite und Lage der Kante, ohne dass ein Punktmuster nötig ist
 float cd(vec3 p,float lod,bool fine){if(p.y<wL.x||p.y>wL.y)return -.3;float th=wL.y-wL.x,h0=(p.y-wL.x)/th;vec3 w=vec3(p.x+wM.x,p.y-wM.w*260.,p.z+wM.y);
  // Auftrieb verformt die Säule: oben anders versetzt als unten
  vec2 wp=textureLod(n3,w/9000.,0.).rg-.5,wq=textureLod(n3,w/2700.,0.).rg-.5;
  // Relief der Basis: hängende Beulen und Fetzen, dazwischen gehobene Stellen; klingt nach oben aus
- float A=min(th*.2,mix(70.,150.,wL.z))+wL.w*70.,y0=p.y-wL.x;gB=0.;if(y0<A*1.6){vec2 m=fine?textureLod(n3,vec3(w.x,w.y*.5,w.z)/1250.+.37,max(lod,0.)).rg:vec2(MR,MG);float rl=clamp((m.r-.5)*1.5+wq.g*1.1+(m.g-MG)*.55+.5,0.,1.);rl=mix(rl,1.-sqrt(1.-rl*rl),wL.w);gB=1.-smoothstep(0.,A*1.6,y0);gR=rl;y0-=A*rl*gB;if(y0<0.)return -clamp(-y0/300.,.02,.3);h0=y0/th;}
+ float A=min(th*.2,mix(70.,150.,wL.z))+wL.w*70.,y0=p.y-wL.x;gB=0.;if(y0<A*1.6){vec2 m=fine?mix(textureLod(n3,vec3(w.x,w.y*.5,w.z)/1250.+.37,max(max(lod,0.),log2(max(gD,1.)/1100.))).rg,vec2(MR,MG),.9*smoothstep(1800.,8000.,gD)):vec2(MR,MG);float rl=clamp((m.r-.5)*1.5+wq.g*1.1+(m.g-MG)*.55+.5,0.,1.);rl=mix(rl,1.-sqrt(1.-rl*rl),wL.w);gB=1.-smoothstep(0.,A*1.6,y0);gR=rl;y0-=A*rl*gB;if(y0<0.)return -clamp(-y0/300.,.02,.3);h0=y0/th;}
  float c=cuMap(p.xz+wp*(300.+min(th,3000.)*.9)*smoothstep(.02,.6,h0)+wq*620.*smoothstep(.0,.25,h0));if(c<=.01)return -.62;float tp=mix(.22,1.,c),h=h0/tp;if(h>1.)return -.35-(h-1.)*.5;gC=c;gH=h;
  float an=wL.w*smoothstep(.72,.95,h);float pr=smoothstep(0.,min(.05,90./(th*tp)),h)*(1.-smoothstep(mix(.2,.55,wL.z),1.,h));float dome=c-pow(h,1.6)*.42*(1.-c*.4);float d=max(dome,0.)*pr*1.75+an*c*.5;float s=mix(2300.,3300.,wL.z);
- vec2 a=textureLod(n3,w/s,max(lod,0.)).rg;d-=(1.-a.r)*mix(.78,1.3,wL.z*.7)*smoothstep(-.1,.25,h);if(d<=0.)return d;if(fine){float d0=d;float far=gT>9e8?0.:clamp(gT/14000.,0.,1.);vec2 b=textureLod(n3,(w+vec3(0.,wM.w*90.,0.))/(s*.19),max(lod+1.4,0.)).rg;d-=(1.-b.g)*.34*(1.-min(d,.8));d-=(1.-a.g)*.16;// Mittelwerte statt Weglassen: die Form bleibt beim Näherkommen gleich
+ vec2 a=textureLod(n3,w/s,max(lod,0.)).rg;d-=(1.-a.r)*mix(.78,1.3,wL.z*.7)*smoothstep(-.1,.25,h);if(d<=0.)return d;if(fine){float d0=d;float far=gT>9e8?0.:clamp(gT/14000.,0.,1.);vec2 b=textureLod(n3,(w+vec3(0.,wM.w*90.,0.))/(s*.19),max(max(lod+1.4,0.),log2(max(gD,1.)/700.))).rg;b.g=mix(b.g,MG,.75*smoothstep(3000.,14000.,gD));d-=(1.-b.g)*.34*(1.-min(d,.8));d-=(1.-a.g)*.16;// Mittelwerte statt Weglassen: die Form bleibt beim Näherkommen gleich
  {float g3=far<1.?textureLod(n3,(w+vec3(wM.w*70.,0.,0.))/168.,max(lod+3.,0.)).g:MG;d-=(1.-mix(g3,MG,far))*.2*(1.-min(d*.8,.75));}
  // Hohlräume: überall gleich, damit sich beim Näherkommen nichts auflöst
- {float v=textureLod(n3,(w+vec3(0.,wM.w*40.,0.))/910.,max(lod+.6,0.)).r;d+=(v-.5)*.42*(1.-min(d*.6,.6));float fa=gT>9e8?1.:smoothstep(300.,1300.,gT);if(fa<1.){vec2 f=textureLod(n3,w/61.,max(lod+4.5,0.)).rg;d-=(1.-mix(f.g,MG,fa)-.506)*.3;}}d*=smoothstep(.0,.2,d0);}return min(d*1.9,1.);}
+ {float v=textureLod(n3,(w+vec3(0.,wM.w*40.,0.))/910.,max(lod+.6,0.)).r;v=mix(v,.5,.8*smoothstep(3000.,12000.,gD));d+=(v-.5)*.42*(1.-min(d*.6,.6));float fa=gT>9e8?1.:smoothstep(300.,1300.,gT);if(fa<1.){vec2 f=textureLod(n3,w/61.,max(lod+4.5,0.)).rg;d-=(1.-mix(f.g,MG,fa)-.506)*.3;}}d*=smoothstep(.0,.2,d0);}return min(d*1.9,1.);}
 `;
 const clM=new THREE.ShaderMaterial({uniforms:{...U,n3:{value:n3},dT:{value:null},iP:{value:new THREE.Matrix4},cW:{value:new THREE.Matrix4},cP:{value:V3()},nf:{value:new THREE.Vector2},fr:{value:0},vis:{value:1},stp:{value:44},cx:{value:new THREE.Vector2}},depthTest:false,depthWrite:false,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
  fragmentShader:SKY+CL+`varying vec2 u;uniform highp sampler2D dT;uniform mat4 iP,cW;uniform vec3 cP;uniform vec2 nf,cx;uniform float fr,vis,stp;layout(location=1) out vec4 oD;
@@ -105,13 +105,13 @@ const clM=new THREE.ShaderMaterial({uniforms:{...U,n3:{value:n3},dT:{value:null}
 	 float p1=min(mix(hg(mu,.78),hg(mu,-.2),.45)*3.4+.14,2.6),p2=min(mix(hg(mu,.5),hg(mu,-.1),.5)*3.4+.06,.9);
 	 vec3 L=vec3(0.),S0=vec3(0.),aT=mix(sTop,vec3(dot(sTop,vec3(.33))),.55),skF=skyCol(normalize(vec3(d.x,max(d.y,0.),d.z)));{float l_=dot(skF,vec3(.33)),m_=dot(sHor,vec3(.33))*1.5;skF*=min(1.,mix(1.,m_/max(l_,1e-4),.7));}
 	 float T=1.,wt=0.,dw=0.,tp=t0,qp=t0<1.?cd(cP,0.,true):-.02,t=t0+(t0<1.?5.:max(40.,t0*.01))*(.15+j);bool rf=false,hs=false;
-	 for(float i=0.;i<stp;i+=1.){bool en=t>=t1;if(en)t=t1;gT=t;
+	 for(float i=0.;i<stp;i+=1.){bool en=t>=t1;if(en)t=t1;gT=t;gD=t;
 	  float gr=1.+2.*smoothstep(.45,1.,i/stp),ds=(t<900.?6.+t*.0267:max(30.,t*.0115))*(1.+1.3*(1.-T))*gr,K=max(300.,t*.036)*gr;vec3 p=cP+d*t;float lod=clamp(log2(ds/60.),-4.5,4.),q=cd(p,lod,true),dt=t-tp;
 	  if(q<=0.&&qp<=0.){if(en)break;tp=t;qp=q;hs=false;rf=false;t+=clamp(-q*K,ds,K);continue;}
 	  // nach einem weiten Satz in die Wolke: Rand erst genauer suchen
 	  if(qp<=0.&&!rf&&dt>ds*1.5){rf=true;t=tp+dt*clamp(qp/(qp-q),.12,.88);continue;}rf=false;
 	  float w=dt*(qp<=0.?q/(q-qp):q<=0.?qp/(qp-q):1.),qm=.5*(max(q,0.)+max(qp,0.));vec3 S=S0;
-	  if(q>0.){float bR_=gR,bB=gB*smoothstep(-30.,260.,p.y-cP.y),bC=gC,tH=gH;gT=9e9;float o=0.,sl=0.,st=42.+(wL.y-wL.x)*.012;for(int k=0;k<4;k++){sl+=st;o+=max(cd(p+sunD*sl,lod+float(k)*.5,k<1),0.)*st;st*=2.15;}o*=.044;float ao=exp(-1.5*max(cd(p+vec3(0.,90.+t*.006,0.),lod+1.,false),0.));
+	  if(q>0.){float bR_=gR,bB=gB*smoothstep(-30.,260.,p.y-cP.y)*(1.-.45*smoothstep(2500.,11000.,t)),bC=gC,tH=gH;gT=9e9;float o=0.,sl=0.,st=42.+(wL.y-wL.x)*.012;for(int k=0;k<4;k++){sl+=st;o+=max(cd(p+sunD*sl,lod+float(k)*.5,k<1),0.)*st;st*=2.15;}o*=.044;float ao=exp(-1.5*max(cd(p+vec3(0.,90.+t*.006,0.),lod+1.,false),0.));
 	   float h=clamp((p.y-wL.x)/(wL.y-wL.x),0.,1.),pw=1.-.4*exp(-q*6.)*(1.-fw);
 	   S=sunC*pw*2.9*(exp(-o)*.86*mix(p1,.3,1.-exp(-o*2.))+exp(-o*.27)*.27*mix(p2,.3,.5)+exp(-o*.06)*.024)
 	    +mix(.4,1.,ao)*(aT*mix(.95,1.5,h)+sHor*mix(.55,.62,h)+sunC*(.03+.05*max(sunD.y,0.)+.03*exp(-o*.012)))*(.55+.45*h)*mix(.85,1.,exp(-q*2.))+flash*vec3(.8,.9,1.2)*exp(-o*.1);
