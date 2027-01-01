@@ -1,12 +1,17 @@
 # Pakete schreiben: [u32 Kopflänge][JSON-Kopf][Nutzdaten], als Ganzes mit zlib gepackt
 import hashlib,base64,struct,json,os,glob,zlib,re
 R='/home/claude/raw/';D='/home/claude/sim/data/';size={}
+import binascii
+# Nutzdaten stecken verlustfrei in einem eigenen Block einer 1x1-PNG-Datei: wird überall unverändert als Binärdatei ausgeliefert
+def png(z):
+    ch=lambda t,d:struct.pack('>I',len(d))+t+d+struct.pack('>I',binascii.crc32(t+d)&0xffffffff)
+    return b'\x89PNG\r\n\x1a\n'+ch(b'IHDR',struct.pack('>IIBBBBB',1,1,8,0,0,0,0))+ch(b'vfDt',z)+ch(b'IDAT',zlib.compress(b'\0\0'))+ch(b'IEND',b'')
 def put(name,head,blob,files,key):
     tab={};o=len(blob);out=[blob]
     for n,p in files:
         b=open(p,'rb').read();pad=-o%4;out.append(b'\0'*pad);o+=pad;tab[n]=[o,len(b)];out.append(b);o+=len(b)
     head=dict(head);head[key]=tab;h=json.dumps(head,separators=(',',':')).encode();h+=b' '*(-(len(h)+4)%4)
-    r=struct.pack('<I',len(h))+h+b''.join(out);z=base64.b64encode(zlib.compress(r,9));q=hashlib.md5(z).hexdigest()[:8];open(D+name+'-'+q+'.txt','wb').write(z);size[name]=[len(z),len(r),q]
+    r=struct.pack('<I',len(h))+h+b''.join(out);z=png(zlib.compress(r,9));q=hashlib.md5(z).hexdigest()[:8];open(D+name+'-'+q+'.png','wb').write(z);size[name]=[len(z),len(r),q]
 for f in glob.glob(D+'*'):os.remove(f)
 for f in sorted(glob.glob(R+'air/*.bin')):
     n=os.path.basename(f)[:-4];b=open(f,'rb').read();hl=struct.unpack('<I',b[:4])[0];h=json.loads(b[4:4+hl]);h['mesh']=[m for m in h['mesh'] if not(n=='b744' and m['n']==47)]  # verirrtes Klappenteil ohne Bewegung
@@ -17,11 +22,11 @@ put('welt',{'info':json.load(open(R+'sfo/info.json'))},b'',[(os.path.basename(x)
 put('nav',{},b'',[(os.path.basename(x),x) for x in sorted(glob.glob(R+'navp/*'))],'tex')
 # echte Flughafengebäude je Platz
 for f in sorted(glob.glob(R+'airp/*.raw')+glob.glob(R+'gnd/*.raw')):
-    n=os.path.basename(f)[:-4];r=open(f,'rb').read();z=base64.b64encode(zlib.compress(r,9));q=hashlib.md5(z).hexdigest()[:8];open(D+n+'-'+q+'.txt','wb').write(z);size[n]=[len(z),len(r),q]
+    n=os.path.basename(f)[:-4];r=open(f,'rb').read();z=png(zlib.compress(r,9));q=hashlib.md5(z).hexdigest()[:8];open(D+n+'-'+q+'.png','wb').write(z);size[n]=[len(z),len(r),q]
 g={}
 for f in sorted(glob.glob(R+'snd/*.mp3')):
     n=os.path.basename(f)[:-4];p=n.split('_')[0]
-    k='alle' if n.startswith('a320_x') or n=='a320_w_rev' else p if p in('a320','b738','b38m','b744','a388','gross') else 'c172' if p=='c' else 'a388' if n=='trent' else 'alle'
+    k='start' if p in('cfm','ge','rr') else 'sys' if p in('apu','sys') else 'b789' if p=='b789' else 'alle' if n.startswith('a320_x') or n=='a320_w_rev' else p if p in('a320','b738','b38m','b744','a388','gross') else 'c172' if p=='c' else 'a388' if n=='trent' else 'alle'
     g.setdefault(k,[]).append((n,f))
 ln=json.load(open(R+'snd/index.json'))
 for k,v in g.items():put('ton_'+k,{'len':{n:ln[n] for n,_ in v if n in ln}},b'',v,'tex')

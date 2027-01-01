@@ -9,6 +9,11 @@ def readxml(p,root):
         if q:
             r=readxml(q,root)
             for c in list(r):t.append(c)
+    for e in list(t):
+        if e.get('include') and e.get('omit-node'):
+            q=find(e.get('include'),p,root)
+            if q:
+                for c in list(readxml(q,root)):t.append(c)
     return t
 def find(path,base,root):
     path=path.strip()

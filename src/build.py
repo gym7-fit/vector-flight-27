@@ -9,7 +9,24 @@ CF={
 'b744':dict(xml='FGMEMBERS/747-400/Models/747-400.xml',root='FGMEMBERS/747-400',ex=r'cockpitdoor|^lav|cockpitshell|fuselage\.002_2_1|wlg_left_door\.003_0',main_tex='BOE.png',swap={'BOE.png':'Liveries/BLANK.png'},size=8192),
 'a388':dict(xml='FGMEMBERS/A380-omega/Models/A380.xml',root='FGMEMBERS/A380-omega',ex=r'^shadow$|^Box01$',main_tex='F-WWDD.png',swap={'F-WWDD.png':'Liveries/blank.png'},size=4096),
 'c172':dict(xml='c172p-team/c172p/Models/c172p.xml',root='c172p-team/c172p',ex=r'HotSpot|Hotspot|CowlPlugs|BeaconOffX|_interior|glas_int|courtesyon|lightlanding|lighttaxi|^landinglight$|^taxilight$|control.?lock|blocker|Propeller\.Fast|TrimWheel|bolts|breaker|Breaker|toggle|knob|TieDown|elt$|ELT|suitcase|ski|float|amphib|bush|26|36|SeatMounts|180|_180|tundra|hydro|water|rudder.?float|Float|ruddertrim|dome|Dome|ruddercable.*hinge',main_tex='fuselage.png',size=2048)}
+def sig787(p,nm):
+    sd='L' if re.match(r'l|Left',nm) else 'R'
+    if 'wingflexer' in p or 'trim' in p:return None
+    if 'hydraulic/gear/door' in p:return('door',1)
+    if re.search(r'gear\[\d\]/position-norm|gear/position-norm',p):return('gear',1)
+    if 'compression' in p:return('comp',1)
+    if 'steering' in p:return('steer',.4 if 'norm' in p else 25)
+    if 'rollspeed' in p:return('roll',1)
+    if 'aileron-cmd' in p:return('rsp' if 'spoiler' in nm else 'ail')+sd,1
+    if 'elevator-cmd' in p:return('elev',1)
+    if 'rudder-cmd' in p:return('rud',1)
+    if 'speedbrake' in p:return('spoil',1)
+    if 'flap-pos-norm' in p:return('slat' if 'slat' in nm else 'flap',1)
+    if 'n1' in p:return('fan',1)
+    if 'reverser' in p:return('rev',1)
+    return None
 def sig(k,p,nm,x):
+    if k=='b789':return sig787(p,nm)
     """Eigenschaft -> (Signal, Skalierung)"""
     s=p.lstrip('/')
     if k=='c172':

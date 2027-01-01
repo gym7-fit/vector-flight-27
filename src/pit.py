@@ -1,8 +1,10 @@
 import sys;sys.path.insert(0,'/home/claude/conv');import export as X;from build import *;from pitls import C,SKP
 import fast_simplification as fs;from scipy.spatial import cKDTree
-INC={'a320':r'fd_complete|PFD1|PFD2|ND\.ac|ND_R|Upper-ECAM|Lower-ECAM|IESI','b738':r'cockpit\.ac|flightdesk|warning-unit|autopilot-panel|efis-control|EFIS|nd_l|nd_r|clock|standby|vor\.ac|Overhead|cockpitseat|yoke|pedals|pedestal|boeing','b744':r'^cockpit\.ac|overhead|forward|brake-pressure|stby|chronometer|seats|yokes','a388':r'^fd_(?!hud|brk)'}
+INC={'a320':r'fd_complete|PFD1|PFD2|ND\.ac|ND_R|Upper-ECAM|Lower-ECAM|IESI','b738':r'cockpit\.ac|flightdesk|warning-unit|autopilot-panel|efis-control|EFIS|nd_l|nd_r|clock|standby|vor\.ac|Overhead|cockpitseat|yoke|pedals|pedestal|boeing','b744':r'^cockpit\.ac|overhead|forward|brake-pressure|stby|chronometer|seats|yokes','a388':r'^fd_(?!hud|brk)','b789':r'^flightdeck\.ac|^OHpanel\.ac|^scr789'}
 EXC=r'(?i)(?<!no_)hud|hotspot|_on$|_on\.|illumin|glare\.|reflect|\.lit|axis|clickspot|pick|uecam.screen2|inop|light_cone|curtain|^shadow|dome.*light|_light_on|checklist|qrh|efb|\.canvas'
 def SCR(k,p):
+    n=p['name']
+    if k=='b789':return {'scrPFD':'pfd','scrND':'nd','scrENG':'eng','scrSYS':'sys','scrAUX':'aux'}.get(n)
     n=p['name'];y=p['v'].mean(0)[1]
     if k=='a320':
         return {'pfd1.screen':'pfd','pfd2.screen':'pfd','ND.screen':'nd','ND_R.screen':'nd','uecam.screen':'eng','lecam.screen':'sys'}.get(n)
@@ -17,6 +19,11 @@ def psig(p):
     if re.search(r'controls/gear/gear-down|gear-lever',s):return('gear',1)
     if re.search(r'controls/flight/rudder$',s):return('cr',1)
 QF=0
+def screens(ps):
+    q=next(p for p in ps if p['name']=='shell2')
+    def quad(n,y0,y1,t,b,i):v=np.array([[b[0],y0,b[1]],[b[0],y1,b[1]],[t[0],y1,t[1]],[t[0],y0,t[1]]])+[.004,0,.002];return dict(q,name=n,file='scr789',tex=None,v=v,s=[(32,0,[(0,0,0),(1,1,0),(2,1,1),(3,0,1)])],an=[],par=[],crease=None)
+    o=(-26.812,1.932);u=(-26.715,1.640);a=(-26.684,1.606);e=(-26.44,1.518)
+    return [p for p in ps if p['name']!='Windscreen' and p['v'][:,0].min()>-27.6 and p['v'][:,0].max()<-24 and p['v'][:,2].max()<3.4 and p['v'][:,2].min()>1]+[quad('scrPFD',-.735,-.46,o,u,0),quad('scrPFD',.46,.735,o,u,1),quad('scrAUX',-.815,-.74,o,u,0),quad('scrAUX',.74,.815,o,u,1),quad('scrND',-.412,-.082,o,u,0),quad('scrENG',.082,.412,o,u,0),quad('scrSYS',-.16,.16,a,e,0)]
 def mkuv(cp,cu,ar):
     def at(j,x,fb):
         if ar[j]<1e-9:return fb
@@ -26,6 +33,7 @@ def mkuv(cp,cu,ar):
     return at
 def run(k):
     ps=model(H+C[k],H+CF[k]['root'],[lambda q:any(s in q[len(H):] for s in SKP.split('|'))]);o=[];n0=n1=0
+    if k=='b789':ps=screens(ps)
     qs=[]
     for p in ps:
         # große Einzelobjekte in zusammenhängende Teile zerlegen
@@ -67,4 +75,7 @@ def run(k):
             if g:A.append(dict(mn=a.get('min'),mx=a.get('max'),t=a['t'],s=g[0],k=g[1],f=a['f'],o=a['o'],ax=a['ax'],c=a['c'],**({'i':a['i']} if a.get('i') else {})))
         p['A']=A;p['gearpart']=False;o.append(p)
     print(k,'Teile',len(o),'Dreiecke',n0,'->',n1,'Bildschirme',[p['scr'] for p in o if p['scr']],'bewegt',collections.Counter(a['s'] for p in o for a in p['A']));X.p_['pit']=1;X.CF[k]['swap']={};X.main(k,o,k+'_pit',1.6)
-if __name__=='__main__':run(sys.argv[1])
+if __name__=='__main__':
+    if sys.argv[1]=='b789':
+        import b787;C['b789']=b787.RT+'/Models/787-9-GEnx.xml'
+    run(sys.argv[1])

@@ -37,7 +37,7 @@ def clean(k,im):
     if k=='b738':
         b=(a[...,2]>a[...,0]*1.12)&(sat>.12);out=a.copy();out[ndi.binary_dilation(b,iterations=2)]=(240,243,245);
         near=ndi.binary_dilation(b,iterations=9);g=near&(lum>120)&(sat<.12);out[g]=np.maximum(out[g],236);gr=(lum>222)&(sat<.06);out[gr]=(241,243,244);yy=np.mgrid[:lum.shape[0],:lum.shape[1]][0]/lum.shape[0];L=out.mean(2);S2=(out.max(2)-out.min(2))/np.maximum(out.max(2),1);q=(yy<.33)&(S2<.2)&(L>150);out[q]=out[q]*.2+np.array([240,243,245.])*.8;return out
-    if k in('b744','a388'):return a
+    if k in('b744','a388','b789'):return a
     return a
 def posmap(ps,texname,W,Ht):
     P=np.full((Ht,W,3),np.nan,np.float32)
@@ -92,7 +92,7 @@ def tex(k,ps,t,d):
     im=Image.open(f).convert('RGBA');name=f"{k}{'p' if p_['pit'] else ''}_{re.sub('[^a-z0-9]','',n.lower().rsplit('.',1)[0])}"
     A=np.array(im)
     if n==c['main_tex'] and LIV[k] and not p_['pit']:
-        W=4096;Ht={'a320':4096,'b738':4096,'b744':2048,'a388':2048}[k];im=im.resize((W,Ht),Image.LANCZOS);A=np.array(im);P=posmap(ps,n,W,Ht);o=clean(k,A[...,:3]);detail(k,o,P)
+        W=4096;Ht={'b789':4096,'a320':4096,'b738':4096,'b744':2048,'a388':2048}[k];im=im.resize((W,Ht),Image.LANCZOS);A=np.array(im);P=posmap(ps,n,W,Ht);o=clean(k,A[...,:3]);detail(k,o,P)
         # außerhalb der UV-Inseln auffüllen, gegen helle/dunkle Nähte beim Verkleinern
         hole=np.isnan(P[...,0]);i=ndi.distance_transform_edt(hole,return_distances=False,return_indices=True);o=o[i[0],i[1]]
         A=np.dstack([np.clip(o,0,255).astype(np.uint8),np.full((Ht,W),255,np.uint8)]);al=False;q=88
