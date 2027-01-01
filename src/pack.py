@@ -20,13 +20,14 @@ for f in sorted(glob.glob(R+'air/*.bin')):
     put(n,h,b[4+hl:],[(x,R+'air/'+x) for x in t],'tex')
 put('welt',{'info':json.load(open(R+'sfo/info.json'))},b'',[(os.path.basename(x),x) for x in sorted(glob.glob(R+'sfo/*')) if not x.endswith(('info.json','d_asph.webp'))],'tex')
 put('nav',{},b'',[(os.path.basename(x),x) for x in sorted(glob.glob(R+'navp/*'))],'tex')
+put('flotte',{'typ':json.load(open(R+'ai/fleet.json'))},b'',[('mesh.bin',R+'ai/fleet.bin')],'tex')
 # echte Flughafengebäude je Platz
 for f in sorted(glob.glob(R+'airp/*.raw')+glob.glob(R+'gnd/*.raw')):
     n=os.path.basename(f)[:-4];r=open(f,'rb').read();z=png(zlib.compress(r,9));q=hashlib.md5(z).hexdigest()[:8];open(D+n+'-'+q+'.png','wb').write(z);size[n]=[len(z),len(r),q]
 g={}
 for f in sorted(glob.glob(R+'snd/*.mp3')):
     n=os.path.basename(f)[:-4];p=n.split('_')[0]
-    k='start' if p in('cfm','ge','rr') else 'sys' if p in('apu','sys') else 'b789' if p=='b789' else 'alle' if n.startswith('a320_x') or n=='a320_w_rev' else p if p in('a320','b738','b38m','b744','a388','gross') else 'c172' if p=='c' else 'a388' if n=='trent' else 'alle'
+    k='start' if p in('cfm','leap','gx','ge','rr') else 'sys' if p in('apu','sys') else 'b789' if p=='b789' else 'alle' if n.startswith('a320_x') or n=='a320_w_rev' else p if p in('a320','b738','b38m','b744','a388','gross') else 'c172' if p=='c' else 'a388' if n=='trent' else 'alle'
     g.setdefault(k,[]).append((n,f))
 ln=json.load(open(R+'snd/index.json'))
 for k,v in g.items():put('ton_'+k,{'len':{n:ln[n] for n,_ in v if n in ln}},b'',v,'tex')

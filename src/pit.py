@@ -1,7 +1,7 @@
 import sys;sys.path.insert(0,'/home/claude/conv');import export as X;from build import *;from pitls import C,SKP
 import fast_simplification as fs;from scipy.spatial import cKDTree
 INC={'a320':r'fd_complete|PFD1|PFD2|ND\.ac|ND_R|Upper-ECAM|Lower-ECAM|IESI','b738':r'cockpit\.ac|flightdesk|warning-unit|autopilot-panel|efis-control|EFIS|nd_l|nd_r|clock|standby|vor\.ac|Overhead|cockpitseat|yoke|pedals|pedestal|boeing','b744':r'^cockpit\.ac|overhead|forward|brake-pressure|stby|chronometer|seats|yokes','a388':r'^fd_(?!hud|brk)','b789':r'^flightdeck\.ac|^OHpanel\.ac|^scr789'}
-EXC=r'(?i)(?<!no_)hud|hotspot|_on$|_on\.|illumin|glare\.|reflect|\.lit|axis|clickspot|pick|uecam.screen2|inop|light_cone|curtain|^shadow|dome.*light|_light_on|checklist|qrh|efb|\.canvas'
+EXC=r'(?i)(?<!no_)hud|hotspot|_on$|_on\.|illumin|(?<!low_)glare\.|reflect|\.lit|axis|clickspot|pick|uecam.screen2|inop|light_cone|curtain|^shadow|dome.*light|_light_on|checklist|qrh|efb|\.canvas'
 def SCR(k,p):
     n=p['name']
     if k=='b789':return {'scrPFD':'pfd','scrND':'nd','scrENG':'eng','scrSYS':'sys','scrAUX':'aux'}.get(n)
