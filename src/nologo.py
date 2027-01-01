@@ -10,6 +10,7 @@ W={'EDDC':{'t79':0,'t83':[(.0,.6,.36,.72)]},'EDDF':{'t27':0,'t35':0,'t46':[(.02,
 'EDDV':{'t7':[(.02,.75,.22,.94),(.5,.75,.72,.94)],'t10':[(0,.25,1,.55)]}}
 CT={'c_berlin':{'t0':[(.3,0,1,.28)],'t4':[(0,0,1,.36)]},'c_duesseldorf':{'t3':[(0,0,1,.24),(0,.38,.5,.6)]},'c_frankfurt':{'t3':0,'t26':0,'t33':0,'t36':0,'t39':0},'c_hamburg':{'t9':0},'c_hannover':{'t1':0},'c_leipzig':{'t3':[(.48,.05,.7,.2)]},'c_muenchen':{'t0':0},'c_stuttgart':{'t4':0}}
 W={'ap_'+k:v for k,v in W.items()} if 'ap' in sys.argv else {}
+if 'ap2' in sys.argv:W={'ap_EDDF':{'t8':0},'ap_EDDM':{'t31':0,'t35':0,'t54':0}} # Nachtrag V21
 if 'city' in sys.argv:W.update(CT)
 for ap,D in W.items():
     b=open(R%ap,'rb').read();l=struct.unpack('<I',b[:4])[0];h=json.loads(b[4:4+l]);base=4+l;blob=bytearray(b[base:]);n=0

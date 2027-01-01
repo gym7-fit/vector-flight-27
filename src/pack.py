@@ -1,6 +1,6 @@
 # Pakete schreiben: [u32 Kopflänge][JSON-Kopf][Nutzdaten], als Ganzes mit zlib gepackt
 import hashlib,base64,struct,json,os,glob,zlib,re
-R='/home/claude/raw/';D='/home/claude/sim/data/';size={}
+S_=os.environ.get('SIM','/home/claude/sim');R='/home/claude/raw/';D=S_+'/data/';size={}
 import binascii
 # Nutzdaten stecken verlustfrei in einem eigenen Block einer 1x1-PNG-Datei: wird überall unverändert als Binärdatei ausgeliefert
 def png(z):
@@ -20,7 +20,7 @@ for f in sorted(glob.glob(R+'air/*.bin')):
     put(n,h,b[4+hl:],[(x,R+'air/'+x) for x in t],'tex')
 put('welt',{'info':json.load(open(R+'sfo/info.json'))},b'',[(os.path.basename(x),x) for x in sorted(glob.glob(R+'sfo/*')) if not x.endswith(('info.json','d_asph.webp'))],'tex')
 put('nav',{},b'',[(os.path.basename(x),x) for x in sorted(glob.glob(R+'navp/*'))],'tex')
-put('flotte',{'typ':json.load(open(R+'ai/fleet.json'))},b'',[('mesh.bin',R+'ai/fleet.bin')],'tex')
+import glob;put('flotte',{'typ':json.load(open(R+'ai/flx.json'))},b'',[('mesh.bin',R+'ai/flx.bin')]+[(os.path.basename(f)[5:],f) for f in sorted(glob.glob(R+'ai/flxt_*.webp'))],'tex')
 # echte Flughafengebäude je Platz
 for f in sorted(glob.glob(R+'airp/*.raw')+glob.glob(R+'gnd/*.raw')):
     n=os.path.basename(f)[:-4];r=open(f,'rb').read();z=png(zlib.compress(r,9));q=hashlib.md5(z).hexdigest()[:8];open(D+n+'-'+q+'.png','wb').write(z);size[n]=[len(z),len(r),q]
@@ -31,4 +31,4 @@ for f in sorted(glob.glob(R+'snd/*.mp3')):
     g.setdefault(k,[]).append((n,f))
 ln=json.load(open(R+'snd/index.json'))
 for k,v in g.items():put('ton_'+k,{'len':{n:ln[n] for n,_ in v if n in ln}},b'',v,'tex')
-p='/home/claude/sim/boot.js';s=open(p).read();s=re.sub(r'const SIZE=\{.*?\};','const SIZE='+json.dumps(size,separators=(',',':'))+';',s);open(p,'w').write(s);print(size,sum(v[0] for v in size.values())/1e6)
+p=S_+'/boot.js';s=open(p).read();s=re.sub(r'const SIZE=\{.*?\};','const SIZE='+json.dumps(size,separators=(',',':'))+';',s);open(p,'w').write(s);print(size,sum(v[0] for v in size.values())/1e6)
