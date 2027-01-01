@@ -14,6 +14,7 @@ for f in sorted(glob.glob(R+'air/*.bin')):
     if os.path.exists(R+f'air/{n}_det.webp'):t.append(n+'_det.webp')
     put(n,h,b[4+hl:],[(x,R+'air/'+x) for x in t],'tex')
 put('welt',{'info':json.load(open(R+'sfo/info.json'))},b'',[(os.path.basename(x),x) for x in sorted(glob.glob(R+'sfo/*')) if not x.endswith(('info.json','d_asph.webp'))],'tex')
+put('nav',{},b'',[(os.path.basename(x),x) for x in sorted(glob.glob(R+'navp/*'))],'tex')
 g={}
 for f in sorted(glob.glob(R+'snd/*.mp3')):
     n=os.path.basename(f)[:-4];p=n.split('_')[0]

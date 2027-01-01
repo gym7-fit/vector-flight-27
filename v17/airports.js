@@ -4,3 +4,5 @@ const APD=[["EDDB","Berlin Brandenburg","Berlin / Brandenburg","bb","24R",[["06L
 const AP_ALL=[['KSFO','San Francisco','USA']].concat(APD.map(a=>a.slice(0,3)));
 // Ursprung und Ausrichtung: Mitte und Landerichtung der Hauptbahn
 function apInfo(k){const a=APD.find(x=>x[0]==k);if(!a)return null;const r=a[5][0],s=r[1]==a[4]?1:-1,p=s>0?[r[4],r[5]]:[r[2],r[3]],q=s>0?[r[2],r[3]]:[r[4],r[5]],R=Math.PI/180,my=b=>Math.log(Math.tan(Math.PI/4+b*R/2));return{ap:k,lat:(p[0]+q[0])/2,lon:(p[1]+q[1])/2,crs:Math.atan2((q[1]-p[1])*R,my(q[0])-my(p[0])),el:(r[9]+r[10])/2,rw:a[4],mv:3.5,name:a[1]}}
+// San Francisco im selben Aufbau
+const SFD=['KSFO','San Francisco','USA','','28R',[['10L','28R',37.628742,-122.39341,37.613538,-122.35716,61,0,91,1.5,4,0],['10R','28L',37.626298,-122.393124,37.61172,-122.358367,61,0,91,1.8,4,0],['01L','19R',37.607898,-122.38295,37.626476,-122.37063,61,197,0,3,2.7,0],['01R','19L',37.606333,-122.381061,37.627346,-122.367124,61,171,0,3.7,3,0]]];
