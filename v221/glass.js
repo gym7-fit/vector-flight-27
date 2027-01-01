@@ -25,9 +25,9 @@ const WPR=(()=>{const HZ={OFF:0,PARK:0,INT:1.33,SLOW:1.1,FAST:1.8,LOW:1.33,HIGH:
    u.gA.value=clamp(s.ias/KT,0,400);u.gN.value=wp?1:2;u.gZ.value=cab?1:0;
    if(wp){u.sH.value=U.sHor.value;for(const k of[0,1]){const i=k*2;n_.set(P[i].x,P[i].y,P[i].z);const o=k?1:-1;f_.set(n_.z*o,0,-n_.x*o).normalize();if(f_.x*o<0)f_.negate();u.gU.value[k].copy(f_);f_.set(0,1,0).addScaledVector(n_,-n_.y).normalize();u.gV.value[k].copy(f_);const px=(k?-(G.p[0]+A.eye[0])-A.eye[0]:G.p[0])-(e_.x-A.eye[0]),py=G.p[1]-(e_.y-A.eye[1]);u.gO.value[k].set(px,py,(P[i].w-n_.x*px-n_.y*py)/n_.z);u.gW.value[k].set(W.ph[k],((HZ[W.modes()[W.m]]||1.1)*6.28318),Math.min(W.dw[k],99),0)}
     u.gL.value.set(G.t[0]*D2R,G.t[1]*D2R,G.l[0],G.l[1])}},
-  // Klang: Motor und Getriebe im Takt der Kurbel, Schlag an der Umkehr, Wischen auf nasser oder Rubbeln auf trockener Scheibe
-  snd(one,set,ck){const r=W.on?Math.abs(Math.sin(W.ph[0])):0,hz=HZ[W.modes()?.[W.m]]||1.1;set('wpM',W.on&&ck?.10+.09*r:0,(.72+.2*r)*(hz>1.5?1.22:1));if(W.ev&&ck){one('w_clk',.3,'ckp',.92+Math.random()*.14);if(W.ev==1||W.on){const d=W.w<.03;one(d?'w_dry':'w_wet',d?.3:.24*(1.15-.35*W.w),'ckp',hz*(.94+Math.random()*.1)*(d?.8:1),.02)}}W.ev=0}};
- const q_=new THREE.Quaternion,r_=new THREE.Quaternion,m_=new THREE.Matrix4,e_=V3(),n_=V3(),f_=V3();
+  // Klang aus Aufnahmen (conv/wiper.py): je Hub ein Sample mit Wischen und Anschlag, darunter der Elektromotor; unter Last fällt die Drehzahl leicht
+  snd(one,set,ck){const r=W.on?Math.abs(Math.sin(W.ph[0])):0,hz=HZ[W.modes()?.[W.m]]||1.1,fs=hz>1.5;L_+=((W.on&&ck?1:0)-L_)*.14;set('wpM',L_>.01?(.085+.035*r)*L_:0,(.55+.45*L_)*(1.03-.06*r)*(fs?1.32:1));if(W.ev&&ck&&W.on){const d=W.w<.03,i=W.ev==1&&W.ph[0]>=Math.PI?1:0;one('wip_'+(d?'d':'w')+(fs?'f':'s')+i,(d?.5:.42)*(.94+Math.random()*.12),'ckp',hz/(fs?1.9:1.15)*(.985+Math.random()*.03))}W.ev=0}};
+ let L_=0;const q_=new THREE.Quaternion,r_=new THREE.Quaternion,m_=new THREE.Matrix4,e_=V3(),n_=V3(),f_=V3();
  Object.defineProperty(W,'GL',{value:GL});return W})();
 document.getElementById('lit').addEventListener('click',e=>{const b=e.target.closest('button[data-w]');if(!b)return;WPR.set(+b.dataset.w);audio.tick();touchNow()});
 addEventListener('keydown',e=>{if(mode!='fly'||paused||e.repeat||e.ctrlKey||e.metaKey||e.key.toLowerCase()!='v'||!WPR.modes()||isFree())return;WPR.set((WPR.m+1)%WPR.modes().length);audio.tick();tMsg('WIPER · '+WPR.modes()[WPR.m])});

@@ -34,11 +34,9 @@ const SYN=(()=>{const R=32000,P2=Math.PI*2;
   n_buf:[7,n=>{const r=band(n,21,1.5,9),a=band(n,22,24,72);return nrm(am(mix([sat(a,1.6),1],[band(n,23,80,190),.5],[band(n,24,200,520),.16]),t=>clamp(1+.5*r[Math.min(n-1,t*R|0)],.15,2.4)))}],
   n_brk:[5,n=>nrm(am(mix([band(n,25,90,170),1],[band(n,26,260,620),.5],[nrm(bq(ns(n,27),'b',118,11),1),.7]),(t,u)=>1+.35*Math.sin(P2*35*u)))],
   n_hyd:[4,n=>{const o=new Float32Array(n);for(const[f,a]of[[98,.5],[196,.35],[392,.8],[402,.25],[784,.3],[1176,.16],[1568,.06]])for(let i=0;i<n;i++)o[i]+=Math.sin(P2*Math.round(f*4)*i/n+f)*a;return nrm(mix([nrm(o,1),1],[band(n,28,150,900),.35]))}],
-  w_mot:[2,n=>{const o=new Float32Array(n);for(const[f,a]of[[48,.5],[96,.7],[192,.5],[288,.34],[576,.22],[610,.12],[1150,.07]])for(let i=0;i<n;i++)o[i]+=Math.sin(P2*f*2*i/n+f)*a;return nrm(mix([sat(o,.9),1],[nrm(band(n,31,120,800),1),.3]))}],
-  w_wet:[0,()=>{const n=.5*R|0,a=band(n,33,380,2400);for(let i=0;i<n;i++){const u=i/n;a[i]*=Math.sin(Math.PI*u)**.8*(.6+.4*u)}return pk(a,.6)}],
   // trockene Scheibe: Gummi haftet und rutscht im Wechsel
   w_dry:[0,()=>{const n=.5*R|0,o=new Float32Array(n),N=band(n,35,500,2600),r=rg(8);let p=0,q=0,f=31;for(let i=0;i<n;i++){const u=i/n;if(!(i%900))f=26+r()*16;q+=f/R;const s=q%1;p+=(290+150*s+60*Math.sin(u*9))/R;o[i]=(Math.sin(P2*p)*.5+Math.sin(P2*p*2)*.33+Math.sin(P2*p*3)*.2+N[i]*.45)*Math.exp(-s*2.6)*Math.sin(Math.PI*u)**.5}return pk(bq(o,'l',2600,.7,0),.7)}]};
- for(let i=0;i<4;i++)M['ptu'+i]=[0,()=>bark(i+1)];
+
  for(let i=0;i<3;i++){M['td'+i]=[0,()=>hit(.75,[[33,.7,.2],[49,1,.17],[71,1,.13],[108,.9,.1],[164,.75,.08],[246,.45,.05]],50+i*7,[420,.35,.07])];M['rat'+i]=[0,()=>rat(i+1)];M['chp'+i]=[0,()=>chirp(i+1)];
   M['jt'+i]=[0,()=>hit(.2,[[56,.8,.045],[92,1,.036],[148,.85,.03],[236,.5,.022]],90+i*5,[650,.2,.012])]}
  M.clt=[0,()=>hit(.1,[[120,.6,.02],[205,1,.015],[390,.4,.009]],120,[1100,.2,.006])];M.lock=[0,()=>hit(.45,[[62,.8,.11],[96,1,.08],[188,.5,.05],[415,.22,.035],[760,.12,.02]],130,[900,.25,.03])];M.w_clk=[0,()=>hit(.12,[[88,1,.02],[176,.6,.016],[430,.3,.01]],140,[1500,.25,.006])];
