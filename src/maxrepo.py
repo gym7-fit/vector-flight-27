@@ -177,6 +177,17 @@ def ext():
         L=D[e+'opening'];w=L['v'];xo=w[:,0].max();K=np.round(w,3);C0=D[e+'cowl']['v'];cy=(C0[:,1].min()+C0[:,1].max())/2;cz=(D[e+'interior']['v'][:,2].min()+D[e+'interior']['v'][:,2].max())/2
         ks=lambda p:{tuple(z) for z in np.round(p['v'],3)}
         O=np.array(sorted({tuple(z) for z in K}&ks(D[e+'cowl'])));I=np.array(sorted({tuple(z) for z in K}&ks(D[e+'interior'])))
+        # Kontur nach dem Vorbild: ab x=-3 stetig nach innen gekrümmt, Öffnung enger
+        from scipy.interpolate import PchipInterpolator as PC
+        g_=lambda s_:(1-(1-s_)**1.8)**(1/1.8);qa=PC([-5.3,-4.715,-4.45,-4.25,-3.9,-3.55,-3],[.937,.937,.941,.949,.974,.991,1]);qi=PC([-5.3,-5.09,-4.6,-4.3,-3],[.91,.918,.972,.995,1])
+        def form(P,q):
+            P=np.round(np.asarray(P,float),3);k=q(np.clip(P[:,0],-5.3,-3));k=np.where(P[:,0]>-3.05,1,k);o=P.copy();o[:,1]=cy+(P[:,1]-cy)*k;o[:,2]=cz+(P[:,2]-cz)*k;return np.round(o,3)
+        O,I=form(O,qa),form(I,qi);print([p['name'] for p in ps if p['name'].startswith(e)])
+        for p in ps:
+            if not p['name'].startswith(e) or p is L:continue
+            v=p['v']
+            if p['name']==e+'interior':p['v']=form(v,qi)
+            elif v[:,0].min()<-3.55 and np.hypot(v[:,1]-cy,v[:,2]-cz).max()>1.05 and 'fan' not in p['name']:p['v']=form(v,qa)
         O_ring,I_ring=O.copy(),I.copy()
         def ringf(Q):
             an=np.arctan2(Q[:,2]-cz,Q[:,1]-cy);o=np.argsort(an);an=an[o];q=Q[o];from scipy.interpolate import CubicSpline as CS
@@ -190,9 +201,9 @@ def ext():
         for typ,u in prof:
             r=[]
             for t in tt:
-                a_,b_=fo(t),fi(t);nz=a_*.28+b_*.72;nz[0]=xn+(a_[0]-O[:,0].mean())*.5;q0=a_ if typ=='o' else b_
+                a_,b_=fo(t),fi(t);nz=a_*.2+b_*.8;nz[0]=xn+(a_[0]-O[:,0].mean())*.5;q0=a_ if typ=='o' else b_
                 ph=u*np.pi/2;p=np.empty(3);p[0]=q0[0]+(nz[0]-q0[0])*np.sin(ph)**.92;p[1:]=nz[1:]+(q0[1:]-nz[1:])*np.cos(ph)**.92
-                if typ=='o':w_=1-u;p[0]=nz[0]+(a_[0]-nz[0])*w_*w_;p[1:]=nz[1:]+(a_[1:]-nz[1:])*(1.38*w_-.38*w_*w_)  # Verjüngung wie beim Vorbild, runde Nase
+                if typ=='o':w_=1-u;p[0]=nz[0]+(a_[0]-nz[0])*w_*w_;p[1:]=nz[1:]+(a_[1:]-nz[1:])*g_(.26*w_*w_)/g_(.26)  # Verjüngung wie beim Vorbild, runde Nase
                 else:p[0]=q0[0]+(nz[0]-q0[0])*np.sin(ph);p[1:]=nz[1:]+(q0[1:]-nz[1:])*np.cos(ph)
                 r.append(p)
             rows.append(r)
