@@ -4,7 +4,7 @@ const WX0={hour:15,cover:.32,inst:.35,temp:19,dew:10,wdir:300,wspd:9,gust:.25,vi
 const WXP={klar:{n:'Klar',cover:.06,inst:.15,temp:21,dew:7,wspd:6,gust:.1,vis:80,rain:0,storm:0},heiter:{n:'Heiter',cover:.32,inst:.35,temp:19,dew:10,wspd:9,gust:.25,vis:55,rain:0,storm:0},quellwolken:{n:'Quellwolken',cover:.5,inst:.62,temp:22,dew:13,wspd:12,gust:.45,vis:45,rain:0,storm:0},bedeckt:{n:'Bedeckt',cover:.95,inst:.12,temp:13,dew:8,wspd:10,gust:.25,vis:22,rain:.1,storm:0},regen:{n:'Regen',cover:.98,inst:.3,temp:12,dew:9.4,wspd:17,gust:.5,vis:9,rain:.65,storm:0},gewitter:{n:'Gewitter',cover:.72,inst:1,temp:24,dew:17,wspd:22,gust:.9,vis:16,rain:.8,storm:1},nebel:{n:'Nebel',cover:.98,inst:0,temp:11,dew:10,wspd:3,gust:0,vis:2.2,rain:0,storm:0}};
 const WX={...WX0,off:[0,0],evo:0,flash:0,
  // Wolkenuntergrenze aus Temperatur und Taupunkt (Hebungskondensationsniveau, 125 m je Grad)
- get base(){return clamp(125*(this.temp-this.dew),130,3800)},
+ get base(){return clamp(125*(this.temp-this.dew),130,3800)+(DATA.info.el||0)},
  get top(){return this.base+lerp(260,7200,Math.pow(this.inst,1.7))},
  step(dt){const a=(this.wdir*D2R-DATA.info.crs)+Math.PI,v=this.wspd*KT;this.off[0]-=Math.sin(a)*v*dt;this.off[1]+=Math.cos(a)*v*dt;this.evo+=dt*(.0005+.0012*this.inst);this.flash*=Math.exp(-dt*7);
   if(this.storm&&this.rain>.2&&Math.random()<dt*.16){this.flash=1;const d=1500+Math.random()*9000;audio?.thunder?.(d)}},
