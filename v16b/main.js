@@ -42,7 +42,10 @@ $('pb').onclick=pause;
 /* Steuern durch Kippen: Schwerkraftrichtung im Gerät, unabhängig von der Himmelsrichtung */
 const TL={on:0,g:null,cal:null,x:0,y:0,t:0,perm:null};
 const cl=window.claude?.use?Promise.race([Promise.resolve().then(()=>window.claude.use('permissions')),new Promise(r=>setTimeout(r,4000,null))]).catch(()=>null).then(p=>TL.perm=p):null;
-addEventListener('deviceorientation',e=>{if(e.beta==null||e.gamma==null)return;const b=e.beta*D2R,g=e.gamma*D2R,X=-Math.cos(b)*Math.sin(g),Y=Math.sin(b),Z=Math.cos(b)*Math.cos(g),a=((screen.orientation?.angle??window.orientation??0)+(rot?90:0))*D2R,c=Math.cos(a),n=Math.sin(a);TL.t=performance.now();TL.g=[c*X-n*Y,n*X+c*Y,Z];if(!TL.on)return;
+// Drehung des Bildes gegen das Gerät: beim Kalibrieren aus der Schwerkraft abgelesen, weil iPad, iPhone und Android sie verschieden melden
+function tiltA(X,Y){if(!TL.cal||TL.a==null){const w=((window.orientation??screen.orientation?.angle??0)+(rot?90:0))*D2R;TL.a=Math.hypot(X,Y)>.3?Math.round(Math.atan2(X,Y)/(Math.PI/2))*Math.PI/2:w}return TL.a}
+addEventListener('orientationchange',()=>{TL.a=null;TL.cal=null});
+addEventListener('deviceorientation',e=>{if(e.beta==null||e.gamma==null)return;const b=e.beta*D2R,g=e.gamma*D2R,X=-Math.cos(b)*Math.sin(g),Y=Math.sin(b),Z=Math.cos(b)*Math.cos(g),a=tiltA(X,Y),c=Math.cos(a),n=Math.sin(a);TL.t=performance.now();TL.g=[c*X-n*Y,n*X+c*Y,Z];if(!TL.on)return;
  const roll=-Math.asin(clamp(TL.g[0],-1,1)),pit=Math.atan2(TL.g[2],TL.g[1]);TL.cal??=[roll,pit];const dz=v=>Math.sign(v)*Math.max(0,Math.abs(v)-.012);TL.x=clamp(dz(roll-TL.cal[0])/(38*D2R)*cfg.sens,-1,1);TL.y=clamp(dz(wrap(TL.cal[1]-pit))/(26*D2R)*cfg.sens,-1,1)*(+cfg.inv?-1:1)});
 const tMsg=t=>{$('c-msg').textContent=t;if(t&&mode=='fly'){const n=$('load');n.textContent=t;n.hidden=false;setTimeout(()=>n.hidden=true,5000)}};
 function ctlUI(){const t=TL.on&&cfg.ctl=='tilt';$('stk').hidden=t;$('yk').hidden=$('rb').hidden=!t;$('fly').classList.toggle('tilt',t)}
