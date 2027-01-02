@@ -9,7 +9,7 @@ const SURF=(()=>{const C=24,key=(i,j)=>(i+40000)*80000+j+40000;
  // o: pv befestigt, c Beton, rw Piste, k Rauheit (1 = Rollweg), a/x/z Lage des Plattenrasters, L Querfugen, W Längsfugen (m)
  function at(x,z,o={}){o.c=o.rw=o.x=o.z=o.a=0;o.L=o.W=7.5;const r=rwAt(x,z);if(r){const d=r[0];o.pv=o.rw=1;o.c=r[1]?1:0;o.k=o.c?.85:.75;o.x=d[0];o.z=d[1];o.a=d[2];o.h=d[4];o.L=15;o.W=7.6;return o}
   const S=near(x,z),q=S?pad(S,x,z):-1;if(q>=0){o.pv=1;o.c=q%4>1.5?1:0;o.k=o.c?1.15:1;o.a=DE?Math.floor((q+.5)/4)*D2R-INF.crs:0;return o}
-  o.pv=onPaved(x,z)?1:0;o.k=o.pv?1:6.5;return o}
+  if(o.st){o.pv=0;return o}/* nur vermessene Flächen: beim Aufbau der Kacheln */o.pv=onPaved(x,z)?1:0;o.k=o.pv?1:6.5;return o}
  // Plattenkoordinaten: [quer zur Bahn, längs], Fugen bei ganzzahligen Vielfachen von W und L
  const uv=(o,x,z)=>{const c=Math.cos(o.a),s=Math.sin(o.a),X=x-o.x,Z=z-o.z;return[(X*c+Z*s)/o.W,(-X*s+Z*c)/o.L]};
  // Unterflurfeuer der Mittellinie zwischen zwei Radpositionen (Breite der Zwillingsbereifung)
