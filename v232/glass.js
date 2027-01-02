@@ -23,7 +23,8 @@ const WPR=(()=>{const HZ={OFF:0,PARK:0,INT:1.33,SLOW:1.1,FAST:1.8,LOW:1.33,HIGH:
    // Fahrtwind entlang der Scheibe: vorn nach oben und außen, seitlich nach hinten
    // Fließrichtung: Schwerkraft samt Quer- und Längsneigung und Beschleunigung gegen den Staudruck des Fahrtwinds, mit Böen; sie dreht stetig von senkrecht nach hinten
    const Vk=clamp(s.ias/KT,0,400),tm=U.time.value;W.ax=(W.ax||0)+(clamp(((s.ias-(W.v0??s.ias))/Math.max(W.dt||.016,.005))/9.81,-.6,.6)-(W.ax||0))*.04;W.v0=s.ias;g_.set(0,-1,0).applyQuaternion(q_);g_.z+=W.ax;const gu=1+.16*Math.sin(tm*.9)+.11*Math.sin(tm*2.3+1.7),pw=Math.pow(Vk*gu/62,2);
-   for(let i=0;i<4;i++){n_.set(P[i].x,P[i].y,P[i].z);f_.copy(g_).addScaledVector(n_,-n_.dot(g_));w_.set(0,cab?-.06:i%2?-.03:.35,1).addScaledVector(n_,-.0).addScaledVector(n_,-n_.dot(w_)).normalize();f_.addScaledVector(w_,pw).normalize();F[i].copy(f_)}
+   for(let i=0;i<4;i++){n_.set(P[i].x,P[i].y,P[i].z);f_.copy(g_).addScaledVector(n_,-n_.dot(g_));w_.set(0,cab?-.06:i%2?-.03:.35,1).addScaledVector(n_,-.0).addScaledVector(n_,-n_.dot(w_)).normalize();f_.addScaledVector(w_,pw).normalize();/* Richtung rastet ein: erst ab 16° Abweichung wird in 1,6 s auf die neue übergeblendet, die Bahnen selbst drehen sich nie */
+    const H=u.gH.value[i],B=u.gB.value;if(W.fr!==s||W.fv!==view+s.k||F[i].lengthSq()<.5){F[i].copy(f_);H.copy(f_);B[i]=0}else if(B[i]>0){B[i]+=(W.dt||.016)/1.6;if(B[i]>=1){F[i].copy(H);B[i]=0}}else if(F[i].dot(f_)<.961){H.copy(f_);B[i]=.001}}W.fr=s;W.fv=view+s.k;{const E=cab?ZE:view==1?A.eye:A.seat;u.gE.value.set(e_.x-E[0],e_.y-E[1],e_.z-E[2]);if(cab)u.gE.value.copy(e_)}
    // Auftreffende Menge: nimmt mit der Fahrt erst zu, bei hoher Fahrt bläst der Wind die Seitenscheiben fast frei; dazu Schauerschwankung
    const sw=1+.22*Math.sin(tm*.31)+.14*Math.sin(tm*.83+2),im=cab?.62+.5*sst(15,95,Vk)-.62*sst(150,290,Vk):.72+.55*sst(10,130,Vk)-.35*sst(200,330,Vk);u.rn.value=clamp(W.w*im*sw,0,1);
    u.gA.value=clamp(s.ias/KT,0,400);u.gN.value=wp?1:2;u.gZ.value=cab?1:0;
@@ -31,7 +32,7 @@ const WPR=(()=>{const HZ={OFF:0,PARK:0,INT:1.33,SLOW:1.1,FAST:1.8,LOW:1.33,HIGH:
     u.gL.value.set(G.t[0]*D2R,G.t[1]*D2R,G.l[0],G.l[1])}},
   // Klang aus Aufnahmen (conv/wiper.py): je Hub ein Sample mit Wischen und Anschlag, darunter der Elektromotor; unter Last fällt die Drehzahl leicht
   snd(one,set,ck){const r=W.on?Math.abs(Math.sin(W.ph[0])):0,hz=HZ[W.modes()?.[W.m]]||1.1,fs=hz>1.5;L_+=((W.on&&ck?1:0)-L_)*.14;set('wpM',L_>.01?(.085+.035*r)*L_:0,(.55+.45*L_)*(1.03-.06*r)*(fs?1.32:1));if(W.ev&&ck&&W.on){const d=W.w<.03,i=W.ev==1&&W.ph[0]>=Math.PI?1:0;one('wip_'+(d?'d':'w')+(fs?'f':'s')+i,(d?.5:.42)*(.94+Math.random()*.12),'ckp',hz/(fs?1.9:1.15)*(.985+Math.random()*.03))}W.ev=0}};
- let L_=0;const q_=new THREE.Quaternion,r_=new THREE.Quaternion,m_=new THREE.Matrix4,e_=V3(),n_=V3(),f_=V3(),g_=V3(),w_=V3();
+ let L_=0;const ZE=[0,0,0],q_=new THREE.Quaternion,r_=new THREE.Quaternion,m_=new THREE.Matrix4,e_=V3(),n_=V3(),f_=V3(),g_=V3(),w_=V3();
  Object.defineProperty(W,'GL',{value:GL});return W})();
 document.getElementById('lit').addEventListener('click',e=>{const b=e.target.closest('button[data-w]');if(!b)return;WPR.set(+b.dataset.w);audio.tick();touchNow()});
 addEventListener('keydown',e=>{if(mode!='fly'||paused||e.repeat||e.ctrlKey||e.metaKey||e.key.toLowerCase()!='v'||!WPR.modes()||isFree())return;WPR.set((WPR.m+1)%WPR.modes().length);audio.tick();tMsg('WIPER · '+WPR.modes()[WPR.m])});

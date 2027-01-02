@@ -31,7 +31,7 @@ const SRC={bw:[wms('https://owsproxy.lgl-bw.de/owsproxy/ows/WMS_LGL-BW_ATKIS_DOP
 const EOX=[['s2a','https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg'],['s2b','https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/{z}/{y}/{x}.jpg']],EZ=14;
 const eoxC=new Map;// kleine Ablage, damit Nachbarkacheln dasselbe Satellitenbild nutzen
 async function eox(z,x,y){const k=z+'/'+x+'/'+y;if(eoxC.has(k))return eoxC.get(k);const p=(async()=>{for(const[n,u]of EOX){if(dead(n))continue;try{return await bmp(await get(tilURL(u,z,x,y),n))}catch{}}return null})();eoxC.set(k,p);if(eoxC.size>60)eoxC.delete(eoxC.keys().next().value);const r=await p;if(!r)eoxC.delete(k);return r}
-const PX=coarse0()?(/fluss/.test(cfg0().gq)?256:512):512;function coarse0(){return matchMedia('(pointer:coarse)').matches}function cfg0(){try{return JSON.parse(localStorage.getItem('flugsim3')||'{}')}catch{return{}}}
+const PX=CR.low?256:coarse0()?(/fluss/.test(cfg0().gq)?256:512):512;function coarse0(){return matchMedia('(pointer:coarse)').matches}function cfg0(){try{return JSON.parse(localStorage.getItem('flugsim3')||'{}')}catch{return{}}}
 async function photo(z,x,y,px=PX){const c=cvs(px,px),g=c.getContext('2d',{willReadFrequently:z>EZ-1}),s=ME/2**z,mx=(x+.5)*s-ME/2,my=ME/2-(y+.5)*s;let have=0;
  const under=async()=>{const k=Math.max(0,z-EZ),f=2**k,b=await eox(z-k,Math.floor(x/f),Math.floor(y/f));if(!b)return 0;const w=b.width/f;g.globalCompositeOperation='destination-over';g.imageSmoothingQuality='high';g.drawImage(b,(x%f)*w,(y%f)*w,w,w,0,0,px,px);g.globalCompositeOperation='source-over';return 1};
  if(z>=11){const[lx,lz]=toL(mx,my),a=APL.reduce((p,q)=>Math.hypot(q.x-lx,q.z-lz)<Math.hypot(p.x-lx,p.z-lz)?q:p);if(Math.hypot(a.x-lx,a.z-lz)<26000)for(const n of a.src){if(dead(n))continue;
@@ -87,7 +87,7 @@ function visit(t,cp){const X=cp.x-t.cx,Z=cp.z-t.cz,e=Math.max(0,Math.abs(X*CC-Z*
 let LODF=coarse0()?.95:1.2;
 function groundUpd(cp){tick++;want.length=0;for(const t of TILES.values())t.show=0;const z0=8,n=2**z0,[mx,my]=toM(cp.x,cp.z),X=Math.floor((mx+ME/2)/ME*n),Y=Math.floor((ME/2-my)/ME*n);for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)visit(tile(z0,X+i,Y+j),cp);
  for(const t of TILES.values())if(t.m)t.m.visible=!!t.show;want.sort((a,b)=>a.d/a.w-b.d/b.w||a.z-b.z);const mxl=10;while(loading<mxl&&want.length)loadTile(want.shift());
- const cap=coarse0()?130:200;if(TILES.size>cap){const l=[...TILES.values()].filter(t=>t.u<tick-2&&t.st!=1).sort((a,b)=>a.u-b.u);for(const t of l){if(TILES.size<=cap)break;freeTile(t)}}}
+ const cap=CR.low?80:coarse0()?100:200;if(TILES.size>cap){const l=[...TILES.values()].filter(t=>t.u<tick-2&&t.st!=1).sort((a,b)=>a.u-b.u);for(const t of l){if(TILES.size<=cap)break;freeTile(t)}}}
 // ---- Häuser, Wald und Vorfelder aus Vektorkacheln; gerechnet wird im Hintergrund ----
 function vecWork(THREE,m){const{buf,x:TX,y:TY,s,ox,oz,CC,CS,KM,hg,hn,rgba,rn,rw,lod,park,mk}=m,ex=4096,ME=m.ME,D=new DataView(buf),U=new Uint8Array(buf),td=new TextDecoder;let sd=(TX*73856093^TY*19349663)>>>0;const rnd=()=>{sd=sd*1664525+1013904223>>>0;return sd/4294967296};
  // Protobuf
