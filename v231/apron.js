@@ -16,7 +16,10 @@ else if(ty<5.5){k=br(x,-.2,.15,w)+br(x,.25,.15,w)*ds(s,.9,.9,ws);b=br(x,0.,.6,w)
 else if(ty<6.5){k=br(abs(x),.9,.15,w)+br(x,0.,.8,w)*max(ds(s,.3,2.7,ws),ds(s+.6,.3,2.7,ws));b=br(x,0.,1.2,w);}
 else if(ty<7.5){k=br(x,0.,.15,w)+br(abs(x),.55,.075,w)*ds(s,3.,1.,ws);b=br(x,0.,.8,w);}
 else if(ty<8.5){k=br(x,0.,.15,w)*ds(s,6.,6.,ws);}else if(ty<9.5){k=br(abs(x),.3,.1,w)*ds(s,4.,2.,ws);}
-else if(ty<20.5){col=wh;k=br(x,0.,.13,w);}else if(ty<21.5){col=wh;k=br(x,0.,.5,w)*(x>0.?ds(s,.5,.5,ws):ds(s+.5,.5,.5,ws));}else{col=wh;k=br(x,0.,.13,w)*ds(s,3.,3.,ws);}
+else if(ty<20.5){col=wh;k=br(x,0.,.13,w);}else if(ty<21.5){col=wh;k=br(x,0.,.5,w)*(x>0.?ds(s,.5,.5,ws):ds(s+.5,.5,.5,ws));}else if(ty<22.5){col=wh;k=br(x,0.,.13,w)*ds(s,3.,3.,ws);}
+else if(ty<23.5){col=wh;k=br(x,0.,.1,w);}else if(ty<24.5){col=wh;k=br(x,0.,.075,w)*ds(s,3.,6.,ws);}
+else if(ty<25.5){col=wh;k=max(br(x,-.08,.075,w)*ds(s,1.,1.,ws),br(x,.08,.075,w)*ds(s+1.,1.,1.,ws));}
+else if(ty<26.5){col=wh;k=br(x,0.,.25,w);}else{col=vec3(.5,.03,.02);k=br(x,0.,.1,w);}
 k=min(k,1.);col*=(.72+.4*n3.r)*mix(1.,.75+.4*n4.r,near);float wr=mix(1.,smoothstep(.12,.42,n4.b*.7+n5.r*.5),.5*near);k*=wr;col=mix(vec3(.02),col,k);gA=max(k,b*bd*.75)*(1.-fa*smoothstep(2600.,5200.,dist));if(gA<.01)discard;`:`
 float q_=floor(vQ+.5),ca=step(1.5,mod(q_,4.)),an=radians(floor(q_/4.))-fr;if(fa<.5)an=0.;vec2 S=mat2(cos(an),-sin(an),sin(an),cos(an))*P;vec3 con=mix(vec3(.2,.198,.188),vec3(.245,.24,.225),n2.g)*(.9+.17*n3.r)*mix(1.,.9+.18*n4.b,near);vec2 sl=abs(fract(S/7.5)-.5);float fw=(length(dFdx(P))+length(dFdy(P)))/7.5;con*=1.-.24*clamp((max(sl.x,sl.y)-.4885)/max(fw,.004)+.5,0.,1.)*(1.-smoothstep(.08,.3,fw));{vec2 id=floor(S/7.5);float h_=fract(sin(dot(id,vec2(12.99,78.23)))*43758.5);con*=.94+.12*h_;if(fa>.5)con*=1.+(step(.965,h_)*.16-step(h_,.02)*.14)*(1.-smoothstep(.15,.6,fw)),con*=1.15;}
 vec3 asp=vec3(.07,.0715,.075)*(.78+.42*n3.r)*mix(1.,.7+.6*n4.b,near)*mix(1.,.72+.56*n5.g,near*.8);asp*=1.-.22*smoothstep(.55,.9,n2.r*.6+n3.g*.5);if(fa>.5)asp*=vec3(2.,1.96,1.86);col=mix(asp,con,ca);col*=1.-.13*smoothstep(.5,1.2,n3.b*n2.b*2.4);
